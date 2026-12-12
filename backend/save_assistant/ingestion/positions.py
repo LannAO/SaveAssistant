@@ -1,9 +1,17 @@
-"""Parser for Football Manager's position notation, e.g. ``D (RC), DM``.
+"""Parsers for Football Manager's position notation, e.g. ``D (RC), DM``.
 
-STATUS: the notation (role letters followed by side letters in brackets) is
-the long-standing FM convention, but it has NOT yet been verified against a
-real FM27 export. Mappings must opt in with ``position_parser: fm_notation``;
-anything that does not parse is reported, never guessed.
+``fm_notation`` (English): the long-standing FM convention, NOT yet verified
+against a real FM27 export.
+
+``fm_notation_pt`` (Portuguese): built from the codes observed in a real FM27
+export in Portuguese (recruitment view, 2026-12-12): GR, D, DA, MD, M, MO, PL
+with sides D (direita), E (esquerda), C (centro), e.g. ``D/DA (D)``,
+``MD, M (C)``, ``MO (DEC), PL (C)``. The code meanings follow FM's Portuguese
+localisation and are documented in docs/data/schemas/; confirm in game if a
+grouping looks wrong. Codes are translated to the English internal codes so
+comparison groups are shared.
+
+Mappings must opt in; anything that does not parse is reported, never guessed.
 """
 
 from __future__ import annotations
@@ -98,3 +106,48 @@ def groups_of(positions_value: dict | None) -> list[str]:
         if p["group"] not in seen:
             seen.append(p["group"])
     return seen
+
+
+# Portuguese code -> (internal code, sides it takes in the observed export).
+_PT_BASES = {
+    "GR": ("GK", ""),
+    "D": ("D", "DEC"),
+    "DA": ("WB", "DE"),
+    "MD": ("DM", ""),
+    "M": ("M", "DEC"),
+    "MO": ("AM", "DEC"),
+    "PL": ("ST", "C"),
+}
+_PT_SIDES = {"D": "R", "E": "L", "C": "C"}
+
+
+def parse_fm_positions_pt(text: str) -> list[dict]:
+    """Like parse_fm_positions for the Portuguese notation. Each entry keeps
+    the exported code as ``label``; ``position``/``side`` are internal codes."""
+    out: list[dict] = []
+    for token in _split_top_level(text):
+        m = _TOKEN.match(token)
+        if not m:
+            raise PositionParseError(f"Unrecognised position token '{token}'")
+        bases, sides = m.group(1).split("/"), m.group(2) or ""
+        for base in bases:
+            if base not in _PT_BASES:
+                raise PositionParseError(f"Unknown position code '{base}' in '{token}'")
+            internal, allowed = _PT_BASES[base]
+            if not allowed:
+                if sides:
+                    raise PositionParseError(f"'{base}' does not take a side in '{token}'")
+                out.append({"label": base, "position": internal, "side": "", "group": GROUPS[(internal, "")]})
+                continue
+            if not sides:
+                raise PositionParseError(f"'{base}' needs a side in '{token}'")
+            for side in sides:
+                if side not in allowed:
+                    raise PositionParseError(f"Side '{side}' invalid for '{base}' in '{token}'")
+                internal_side = _PT_SIDES[side]
+                # The striker code carries a "(C)" side in this notation; the
+                # internal striker group has no side.
+                key = (internal, "") if internal == "ST" else (internal, internal_side)
+                out.append({"label": f"{base} ({side})", "position": internal,
+                            "side": key[1], "group": GROUPS[key]})
+    return out

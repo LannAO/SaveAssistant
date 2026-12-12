@@ -6,7 +6,11 @@ import re
 from datetime import date, datetime
 
 from save_assistant.ingestion.mapping import ColumnSpec, MappingDefinition
-from save_assistant.ingestion.positions import PositionParseError, parse_fm_positions
+from save_assistant.ingestion.positions import (
+    PositionParseError,
+    parse_fm_positions,
+    parse_fm_positions_pt,
+)
 
 
 class ValueError_(Exception):
@@ -37,10 +41,25 @@ def _split_suffix(text: str, spec: ColumnSpec) -> tuple[str, float]:
     return text, 1.0
 
 
+_LETTERS = re.compile(r"[^\W\d_]")
+
+
+def _money_text(text: str, spec: ColumnSpec) -> str:
+    t = text
+    for tok in sorted(spec.strip_tokens, key=len, reverse=True):
+        t = t.replace(tok, "")
+    return t.strip()
+
+
 def to_number(text: str, spec: ColumnSpec, m: MappingDefinition, *, integer: bool):
-    t = _normalize_number(text, m)
+    money = spec.type in ("money", "money_range")
+    t = _normalize_number(_money_text(text, spec) if money else text, m)
     t, mult = _split_suffix(t, spec)
-    t = _NUM_CHARS.sub("", t) if spec.type == "money" else t
+    if money:
+        if _LETTERS.search(t):
+            # An undeclared suffix or unit would silently change the magnitude.
+            raise ValueError_("unknown_suffix", f"'{text}' has a suffix or unit the mapping does not declare")
+        t = _NUM_CHARS.sub("", t)
     try:
         value = float(t) * mult
     except ValueError as exc:
@@ -64,6 +83,19 @@ def convert(text: str, spec: ColumnSpec, m: MappingDefinition):
             return to_number(raw, spec, m, integer=True)
         case "float" | "money":
             return to_number(raw, spec, m, integer=False)
+        case "money_range":
+            # "a - b" (spaces around the dash) or a single amount.
+            parts = [p.strip() for p in raw.split(" - ")]
+            if len(parts) == 1:
+                v = to_number(parts[0], spec, m, integer=False)
+                return {"min": v, "max": v}
+            if len(parts) == 2:
+                lo = to_number(parts[0], spec, m, integer=False)
+                hi = to_number(parts[1], spec, m, integer=False)
+                if lo > hi:
+                    raise ValueError_("bad_range", f"'{text}': lower bound above upper bound")
+                return {"min": lo, "max": hi}
+            raise ValueError_("bad_range", f"'{text}' is not a range")
         case "percent":
             return to_number(raw.rstrip("%").strip(), spec, m, integer=False)
         case "date":
@@ -92,9 +124,10 @@ def convert(text: str, spec: ColumnSpec, m: MappingDefinition):
                 return False
             raise ValueError_("bad_bool", f"'{text}' is not a declared true/false token")
         case "position_list":
-            if m.position_parser == "fm_notation":
+            if m.position_parser in ("fm_notation", "fm_notation_pt"):
+                parser = parse_fm_positions if m.position_parser == "fm_notation" else parse_fm_positions_pt
                 try:
-                    parsed = parse_fm_positions(raw)
+                    parsed = parser(raw)
                 except PositionParseError as exc:
                     raise ValueError_("bad_position", str(exc)) from exc
                 return {"raw": raw, "parsed": parsed}

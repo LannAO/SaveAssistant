@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 from sqlalchemy.orm import Session
 
 from save_assistant.analytics import methodology as M
+from save_assistant.analytics.bounds import bounds, is_range
 from save_assistant.analytics.metrics import (
     age_on,
     days_between,
@@ -152,6 +153,19 @@ def wage_structure(session: Session, save_id: str) -> dict:
     names = S.player_names(session, save_id, squad)
     meta = S.field_meta(session, save_id, {s.batch_id for s in squad.values()})
     wages = {pid: s.data.get("wage") for pid, s in squad.items()}
+    if any(is_range(w) for w in wages.values()):
+        ranged = {pid: bounds(w) for pid, w in wages.items() if w is not None}
+        return {
+            "available": False,
+            "reason": "Some wages in the current squad data are ranges (estimates); shares and "
+                      "totals would need a single value, which the export does not give.",
+            "unit": (meta.get("wage") or {}).get("unit"),
+            "total_min": sum(b[0] for b in ranged.values()),
+            "total_max": sum(b[1] for b in ranged.values()),
+            "players_missing_wage": sorted(names[p] for p, w in wages.items() if w is None),
+            "methodology": M.FINANCE,
+        }
+    wages = {pid: (bounds(w)[0] if w is not None else None) for pid, w in wages.items()}
     known = {pid: w for pid, w in wages.items() if w is not None}
     if not known:
         return {"available": False, "reason": "No wage values in the current squad data."}

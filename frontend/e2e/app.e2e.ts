@@ -66,3 +66,33 @@ test("rejects a non-CSV upload with an explicit message", async ({ page }) => {
   await expect(page.getByText("This file is an HTML export.", { exact: false })).toBeVisible();
   await expect(page.getByText("page.html")).toHaveCount(0);
 });
+
+const REAL = resolve(import.meta.dirname, "..", "..", "backend", "tests", "fixtures", "real",
+  "fm27_pt_recrutamento_base_de_dados");
+
+test("imports the real FM27 recruitment export and shows it in Recruitment", async ({ page, request }) => {
+  const errors = watchErrors(page);
+  const realMapping = JSON.parse(readFileSync(`${REAL}.mapping.json`, "utf8"));
+  const created = await request.post("/api/mappings", { data: realMapping });
+  expect(created.ok()).toBeTruthy();
+
+  await page.goto("/");
+  await page.fill('input[placeholder="Save name"]', `e2e-real-${Date.now()}`);
+  await page.click('button:has-text("Create")');
+  await page.click('nav >> text="Imports"');
+  await page.setInputFiles("input[type=file]", `${REAL}.csv`);
+  await page.selectOption("select >> nth=0", "scouting");
+  await page.fill("input[type=date]", "2026-07-01");
+  await page.click('button:has-text("Upload")');
+  await page.click('button:has-text("Apply mapping & import")');
+  await expect(page.getByText(/Imported 171 · Rejected 0/)).toBeVisible();
+
+  await page.click('nav >> text="Recruitment"');
+  await page.click('button:has-text("Search")');
+  // Values from the real file: Agustín Auzmendi, PL (C), 4,9M € - 9M €, 500 € - 625 € p/s.
+  const row = page.locator("tr", { hasText: "Agustín Auzmendi" });
+  await expect(row).toContainText("4,900,000–9,000,000");
+  await expect(row).toContainText("500–625");
+  await expect(row).toContainText("scout_knowledge: Completa");
+  expect(errors).toEqual([]);
+});

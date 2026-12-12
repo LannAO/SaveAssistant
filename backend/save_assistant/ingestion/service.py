@@ -188,14 +188,19 @@ def apply(
         mapping = candidates[0]
     definition = MappingDefinition.model_validate(mapping.definition)
     if not definition.matches(batch.header or []):
+        if definition.header_mode == "by_position":
+            raise ValidationFailed(
+                "Mapping does not fit this file: it reads columns by position and requires the "
+                "exact header line it was written for.")
         missing = sorted(set(definition.required_headers) - set(batch.header or []))
         raise ValidationFailed(f"Mapping does not fit this file; missing headers {missing}")
 
     table = files.read_table(files.decode(batch.content, batch.encoding).text, batch.delimiter)
     header = table.header
-    index = {h: i for i, h in enumerate(header)}
-    mapped_headers = {c.header for c in definition.columns}
-    unmapped = [h for h in header if h not in mapped_headers]
+    index = definition.column_index(header)
+    keys = definition.raw_keys(header)
+    mapped_positions = set(index.values())
+    unmapped = [keys[i] for i in range(len(header)) if i not in mapped_positions]
     absent = [c.header for c in definition.columns if c.header not in index]
 
     counts = Counter()
@@ -205,7 +210,7 @@ def apply(
     shape_bad_lines = {line for line, _ in table.shape_problems if line != 1}
 
     for row, line in zip(table.rows, table.line_numbers, strict=True):
-        raw = {h: (row[i] if i < len(row) else "") for h, i in index.items()}
+        raw = {k: (row[i] if i < len(row) else "") for i, k in enumerate(keys)}
         if line in shape_bad_lines:
             counts["rejected"] += 1
             issue_codes["row_shape"] += 1
@@ -215,7 +220,8 @@ def apply(
         for col in definition.columns:
             if col.header not in index:
                 continue
-            cell = raw[col.header]
+            pos = index[col.header]
+            cell = row[pos] if pos < len(row) else ""
             try:
                 values[col.field] = convert(cell, col, definition)
             except ValueError_ as exc:

@@ -17,6 +17,13 @@ describe("V (value display)", () => {
   });
 });
 
+describe("V with large numbers", () => {
+  it("groups thousands in exact values and ranges", () => {
+    render(<div data-testid="g"><V v={{ min: 950000, max: 10000000 }} /> <V v={9750} /></div>);
+    expect(screen.getByTestId("g").textContent).toBe("950,000–10,000,000 9750");
+  });
+});
+
 describe("qs", () => {
   it("drops empty params and repeats arrays", () => {
     expect(qs({ a: "", b: null, c: 1, d: ["x", "y"] })).toBe("?c=1&d=x&d=y");

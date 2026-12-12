@@ -51,13 +51,21 @@ export function Card({ title, children, actions }: { title?: string; children: R
 }
 
 /** Renders a missing value explicitly — never as 0. */
+export function fmtNumber(n: number, digits = 2): string {
+  if (Number.isInteger(n)) return Math.abs(n) >= 10000 ? n.toLocaleString("en-US") : String(n);
+  return n.toFixed(digits);
+}
+
 export function V({ v, digits = 2 }: { v: unknown; digits?: number }) {
   if (v === null || v === undefined) return <span className="text-slate-400" title="not available">—</span>;
-  if (typeof v === "number") return <>{Number.isInteger(v) ? v : v.toFixed(digits)}</>;
+  if (typeof v === "number") return <>{fmtNumber(v, digits)}</>;
   if (typeof v === "boolean") return <>{v ? "yes" : "no"}</>;
   if (typeof v === "object") {
     const o = v as Record<string, unknown>;
-    if ("min" in o && "max" in o) return <>{o.min === o.max ? String(o.min) : `${o.min}–${o.max}`}</>;
+    if ("min" in o && "max" in o) {
+      const f = (x: unknown) => (typeof x === "number" ? fmtNumber(x, digits) : String(x));
+      return <span title="range as exported">{o.min === o.max ? f(o.min) : `${f(o.min)}–${f(o.max)}`}</span>;
+    }
     if ("raw" in o) return <>{String(o.raw)}</>;
     return <code className="text-xs">{JSON.stringify(v)}</code>;
   }

@@ -34,7 +34,17 @@ export default function Recruitment({ saveId }: { saveId: string; nav: Nav }) {
           <div className="mb-2 text-xs text-slate-600">Squad baseline: {Object.entries(r.data.squad_baseline).map(([m, b]: any) => `${m}: median ${b.median ?? "—"}, best ${b.best ?? "—"} (${b.squad_players})`).join(" · ")}</div>
           {r.data.candidates.length === 0 ? <Empty>No scouted players match. Import scouting exports first.</Empty> :
             <MetricTable rows={r.data.candidates} metrics={Object.keys(r.data.squad_baseline)} extra={(c) => (
-              <div className="text-xs">age <V v={c.age} /> · wage <V v={c.wage} /> · value <V v={c.market_value} /></div>)} />}
+              <div className="text-xs">
+                age <V v={c.age} /> · wage <V v={c.wage} /> · value <V v={c.market_value} />
+                {c.status && <> · status <V v={c.status} /></>}
+                {c.filter_notes?.length > 0 && <span className="text-amber-700"> · {c.filter_notes.join(", ")}</span>}
+                {c.info && Object.keys(c.info).length > 0 && (
+                  <div className="text-slate-500">
+                    {Object.entries(c.info).filter(([, x]) => x !== null).map(([k, x]) => (
+                      <span key={k} className="mr-2">{k.replace(/^info\./, "")}: <V v={x} /></span>))}
+                  </div>
+                )}
+              </div>)} />}
           {r.data.excluded.length > 0 && <details className="mt-2 text-xs"><summary>Excluded ({r.data.excluded.length})</summary>
             {r.data.excluded.map((e: any) => <div key={e.name}>{e.name}: {e.reasons.join(", ")}</div>)}</details>}
         </Card>

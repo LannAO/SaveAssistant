@@ -46,8 +46,9 @@
 | `source_uid` | a stable game ID column, if the export has one |
 | `date_of_birth`, `age`, `nationality` | identity / profile |
 | `club`, `competition` | context |
-| `positions` (type `position_list`) | position string; set `position_parser: "fm_notation"` only after checking the real strings parse |
-| `wage`, `market_value`, `asking_price` (type `money`), `contract_expiry` (type `date`) | economics |
+| `positions` (type `position_list`) | position string; set `position_parser` to `fm_notation` (English, unverified) or `fm_notation_pt` (Portuguese, verified on a real export) only after checking the real strings parse |
+| `wage`, `market_value`, `asking_price` (type `money`, or `money_range` for estimates like `1M € - 2M €`), `contract_expiry` (type `date`) | economics |
+| `status` | availability/status text as exported |
 | `attr.<name>` (`int`, or `int_range` for scouting ranges) | attributes |
 | `stat.<name>` + `stat_kind` | statistics: `minutes` (exactly one), `appearances`, `count` (per-90 eligible), `rate` (already a rate/%), `rating` |
 | `info.<name>` | anything else, kept as typed data |
@@ -59,8 +60,19 @@
    `thousands_separator`, `suffix_multipliers` per money column (e.g. the
    suffixes the file actually uses), `date_formats` per date column,
    `missing_tokens`.
-6. Saving a mapping with an existing name creates a new version; old imports
+   Money columns also take `strip_tokens` (currency and unit markers such as
+   `€` or `p/s`). Suffixes are case-sensitive (`M` and `m` can differ); a letter
+   the mapping does not declare makes the cell an `unknown_suffix` warning.
+6. **Check that headers describe their values.** If the profile's samples show
+   otherwise (it happened in the first real FM27 export), use
+   `header_mode: "by_position"` with `file_header` set to the exact header line
+   and a `position` on every column (the UI's **Draft by position** does this).
+   Such a mapping only matches files with that exact header line, and raw rows
+   are stored with position-prefixed keys.
+7. Saving a mapping with an existing name creates a new version; old imports
    keep pointing to the version they used.
+
+Inspected real formats are documented in `docs/data/schemas/`.
 
 ## Real-file regression tests
 
