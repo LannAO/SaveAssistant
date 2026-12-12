@@ -2,22 +2,68 @@
 
 An AI Sporting Director for Football Manager 27: it turns real exports from a
 save into persistent, traceable sporting intelligence. It advises; the user
-decides and acts in the game.
+decides and acts in the game. It never acts in the game.
 
 ## Status
 
-**Stage A — audit and plan complete. No application code yet.**
-Stage B (data ingestion) is waiting on real FM27 `.csv` exports.
+Backend, frontend, analytics, memory and the runtime assistant are implemented
+and tested. **No real FM27 export has been processed yet.** The first real
+`.csv` needs a mapping (see `docs/data/csv-import.md`). Known limitations:
+`docs/known-limitations.md`.
+
+## Run it
+
+Requires Python 3.12+ and Node 20+.
+
+```bash
+pip install -e "backend[anthropic,dev]"
+```
+
+```bash
+cd frontend && npm install && npm run build
+```
+
+```bash
+cd backend && python -m save_assistant.cli serve
+```
+
+Open http://127.0.0.1:8000. The backend serves the built frontend and the API
+under `/api`. For frontend development run `npm run dev` in `frontend/`
+(proxies `/api` to port 8000).
+
+Inspect a real export before writing its mapping:
+
+```bash
+cd backend && python -m save_assistant.cli profile path/to/export.csv --out profile.md
+```
+
+### Runtime assistant (optional)
+
+Set `SAVE_ASSISTANT_AI_PROVIDER=anthropic` and authenticate with
+`ant auth login` (or set `ANTHROPIC_API_KEY`). Without it, every other feature
+works and the assistant page reports that it is not configured. Other settings:
+`SAVE_ASSISTANT_DATABASE_URL`, `SAVE_ASSISTANT_AI_MODEL`,
+`SAVE_ASSISTANT_AI_EFFORT`, `SAVE_ASSISTANT_CORS_ORIGINS`,
+`SAVE_ASSISTANT_AUTO_MONITOR` (`0` disables automatic monitoring)
+(see `backend/save_assistant/core/config.py`).
+
+## Tests
+
+See `docs/testing.md`. In short: `pytest` in `backend/`, `npm test` and
+`npm run e2e` in `frontend/`; CI runs all of them. Real exports placed in `backend/tests/fixtures/real/`
+(with a `.mapping.json` beside each) are exercised automatically.
 
 ## Documentation
 
-- `docs/audit/0001-repository-audit.md` — what exists (nothing) and known risks
-- `docs/architecture/overview.md` — proposed architecture
-- `docs/data/data-requirements.md` — which real exports are needed
-- `docs/plan/implementation-plan.md` — prioritised tasks with acceptance criteria
+- `docs/reports/` — implementation report (Portuguese)
+- `docs/architecture/overview.md`, `docs/architecture/api.md`
+- `docs/data/` — data requirements and the CSV import guide
+- `docs/methodology/metrics.md` — every calculation and its caveats
+- `docs/ai/runtime-assistant.md`, `docs/memory/decision-and-memory-model.md`
 - `docs/adr/` — architecture decision records
+- `docs/known-limitations.md`, `docs/plan/implementation-plan.md`
 
 ## Ground rules
 
 No fictitious game data is ever created: parsers and content tests are built
-only from the user's real exports (ADR-0003).
+only from the user's real exports (ADR-0003). Missing values are never zero.
