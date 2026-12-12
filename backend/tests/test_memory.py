@@ -5,7 +5,14 @@ import pytest
 from save_assistant.core.errors import ValidationFailed
 from save_assistant.ingestion import service
 from save_assistant.intelligence import snapshots as S
-from save_assistant.memory import decisions, documents, monitor, priorities, recommendations, retrieval
+from save_assistant.memory import (
+    decisions,
+    documents,
+    monitor,
+    priorities,
+    recommendations,
+    retrieval,
+)
 from tests.tokens import UID_MAPPING, import_table, row, table
 
 

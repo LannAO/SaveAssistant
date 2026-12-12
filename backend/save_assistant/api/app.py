@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import os
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from save_assistant.api.routers import (
     assistant,
@@ -47,4 +51,8 @@ def create_app(settings: Settings | None = None, *, provider=None) -> FastAPI:
 
     for r in (saves, imports, intelligence, configuration, memory, assistant):
         app.include_router(r.router, prefix="/api")
+
+    dist = Path(os.environ.get("SAVE_ASSISTANT_FRONTEND_DIST", Path(__file__).resolve().parents[3] / "frontend" / "dist"))
+    if (dist / "index.html").exists():
+        app.mount("/", StaticFiles(directory=dist, html=True), name="frontend")
     return app

@@ -1,4 +1,22 @@
-# Initial Implementation Plan — Stage A, Step 4
+# Implementation Plan — status as of 2026-12-12
+
+| Task | Status |
+|---|---|
+| T1 Skeleton | Done |
+| T2 Save isolation | Done (tested) |
+| T3 Import batch & provenance | Done (tested) |
+| T4 Schema discovery | Tooling done (`cli profile`, UI profile, draft mapping); **waiting for real files** |
+| T5 Squad parser | Done as mapping-driven pipeline; **needs a mapping from a real export** |
+| T6 Identity resolution | Done (uid / composite + review queue); strategy per real columns pending |
+| T7 Analytics | Done (per-90, percentiles, reliability, confidence, role fit, development) |
+| T8 Squad overview | Done (+ depth, contracts, wages, performance, recruitment, competition) |
+| T9 Decisions & plans | Done (lifecycle, origins, versioned plan/identity, priorities, monitor) |
+| T10 Runtime assistant | Done (provider interface, Claude adapter, tools, validation); live API call untested |
+| Frontend | Done (React UI for all areas) |
+
+---
+
+# Original plan — Stage A, Step 4
 
 Each task lists: objective · dependencies · required data · deliverable ·
 validation · acceptance criteria. Tasks are vertical where possible. A task

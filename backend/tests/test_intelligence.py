@@ -52,6 +52,7 @@ def test_contracts_and_wages(session, save, loaded):
     c = squad.contract_watch(session, save.id, 365)
     assert [p["name"] for p in c["expiring"]] == ["label-1"]
     assert c["contract_expiry_unknown_for"] == ["label-3"]
+    assert c["expiry_before_export_date"] == []
     w = squad.wage_structure(session, save.id)
     assert w["total"] == 3000 and w["players_missing_wage"] == ["label-3"]
     assert w["by_position_group"] == {"CB": 1000.0, "DM": 1000.0, "ST": 1000.0}
@@ -112,3 +113,13 @@ def test_tactics(session, save, loaded):
     assert a["slots"][0]["role_profile"]["score"] == 10.0
     wi = tactics.what_if(session, save.id, body, [{"slot_id": "s2", "player_id": loaded["label-1"]}])
     assert any("not listed" in i["issue"] for i in wi["issues_resolved"])
+
+
+def test_contract_before_export_date_is_data_issue(session, save, cfg):
+    from save_assistant.memory import monitor
+    service.create_mapping(session, UID_MAPPING)
+    import_table(session, save.id, table([row(1, end="2029-12-01")]), day=date(2030, 1, 1))
+    c = squad.contract_watch(session, save.id, 365)
+    assert c["expiring"] == [] and c["expiry_before_export_date"][0]["days_past"] == 31
+    r = monitor.run(session, save.id, cfg)
+    assert [a["key"].split(":")[0] for a in r["actions"]] == ["data"]

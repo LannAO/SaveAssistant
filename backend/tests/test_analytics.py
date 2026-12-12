@@ -3,7 +3,13 @@ import pytest
 from save_assistant.analytics import confidence as C
 from save_assistant.analytics.development import snapshot_delta
 from save_assistant.analytics.metrics import (
-    age_on, days_between, describe, per90, percentile_rank, ratio, reliability_band,
+    age_on,
+    days_between,
+    describe,
+    per90,
+    percentile_rank,
+    ratio,
+    reliability_band,
 )
 from save_assistant.analytics.profiles import role_profile_score
 

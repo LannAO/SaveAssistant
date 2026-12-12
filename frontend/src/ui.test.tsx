@@ -1,0 +1,29 @@
+import { render, screen } from "@testing-library/react";
+import { qs } from "./api";
+import { Badge, V } from "./components/ui";
+
+describe("V (value display)", () => {
+  it("renders missing values as a dash, never as 0", () => {
+    render(<div data-testid="x"><V v={null} /><V v={undefined} /></div>);
+    expect(screen.getByTestId("x").textContent).toBe("——");
+  });
+  it("keeps zero as zero", () => {
+    render(<div data-testid="z"><V v={0} /></div>);
+    expect(screen.getByTestId("z").textContent).toBe("0");
+  });
+  it("renders ranges and position objects", () => {
+    render(<div data-testid="r"><V v={{ min: 1, max: 3 }} /> <V v={{ raw: "p" }} /></div>);
+    expect(screen.getByTestId("r").textContent).toBe("1–3 p");
+  });
+});
+
+describe("qs", () => {
+  it("drops empty params and repeats arrays", () => {
+    expect(qs({ a: "", b: null, c: 1, d: ["x", "y"] })).toBe("?c=1&d=x&d=y");
+  });
+});
+
+it("Badge shows the level", () => {
+  render(<Badge level="low" />);
+  expect(screen.getByText("low")).toBeInTheDocument();
+});

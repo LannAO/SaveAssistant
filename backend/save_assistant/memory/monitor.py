@@ -26,6 +26,15 @@ def run(session: Session, save_id: str, cfg: AnalyticsDefaults) -> dict:
             diagnosis=f"{p['days_remaining']} in-game days remain on the contract (as of {p['as_of']}).",
         )
         actions.append({"priority_id": pr.id, "action": act, "key": pr.dedupe_key})
+    for p in watch["expiry_before_export_date"]:
+        pr, act = priorities.upsert_from_monitor(
+            session, save_id, dedupe_key=f"data:contract_past:{p['player_id']}",
+            title=f"Check data: contract date of {p['name']} is before the export date", category="data_quality",
+            severity="medium", evidence={"finding": p},
+            diagnosis=(f"Contract expiry {p['contract_expiry']} is {p['days_past']} days before the in-game date "
+                       f"{p['as_of']}. Check the import's in-game date and the contract column mapping."),
+        )
+        actions.append({"priority_id": pr.id, "action": act, "key": pr.dedupe_key})
     req = documents.current(session, save_id, "squad_requirements")
     depth = SQ.positional_depth(session, save_id, req.body if req else None)
     for s in depth["shortages"]:

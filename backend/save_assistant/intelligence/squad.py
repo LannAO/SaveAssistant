@@ -116,11 +116,16 @@ def positional_depth(session: Session, save_id: str, requirements: dict | None) 
 def contract_watch(session: Session, save_id: str, window_days: int) -> dict:
     squad = S.current_squad(session, save_id)
     names = S.player_names(session, save_id, squad)
-    out, unknown = [], []
+    out, unknown, past = [], [], []
     for pid, s in squad.items():
         days = days_between(s.game_date.isoformat(), s.data.get("contract_expiry"))
         if days is None:
             unknown.append(names[pid])
+        elif days < 0:
+            # A contract that ended before the export date is a data inconsistency
+            # (wrong mapping, wrong in-game date, or stale column), not "expiring".
+            past.append({"player_id": pid, "name": names[pid], "contract_expiry": s.data.get("contract_expiry"),
+                         "as_of": s.game_date.isoformat(), "days_past": -days})
         elif days <= window_days:
             out.append(
                 {
@@ -136,6 +141,7 @@ def contract_watch(session: Session, save_id: str, window_days: int) -> dict:
         "window_days": window_days,
         "expiring": out,
         "contract_expiry_unknown_for": sorted(unknown),
+        "expiry_before_export_date": past,
     }
 
 

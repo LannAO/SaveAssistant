@@ -1,7 +1,7 @@
 # Architecture Overview — Stage A, Step 2
 
-Status: proposed (no code yet). Decisions referenced here are recorded in
-`docs/adr/`.
+Status: implemented (backend + frontend), awaiting validation on real FM27 exports.
+Decisions referenced here are recorded in `docs/adr/`.
 
 ## 1. Shape: a modular monolith
 
@@ -24,8 +24,9 @@ save_assistant/
 tests/
 ```
 
-The packages listed above are the *target* layout. They will be created only
-when a slice needs them (Section 14 of the brief: no empty modules).
+All of these packages now exist (in `backend/save_assistant/`). The React
+frontend lives in `frontend/` and is served by the backend from
+`frontend/dist` when built.
 
 ## 2. Layers and dependency rule
 
@@ -62,10 +63,10 @@ Only what the first slices need; the rest is added when real data justifies it.
 | `Decision` | Lifecycle record: diagnosis → … → learning; origin A/B/C; optional justification. |
 | `Recommendation` | What the assistant proposed, the evidence ids and methodology version it used. |
 
-Attribute and stat values are stored as typed columns for fields the
-canonical model knows, plus a raw JSON payload of the original row, so no
-source information is lost and new fields can be promoted later without
-re-import.
+Canonical values are stored as a validated JSON object per snapshot
+(core fields plus open `attr.*` / `stat.*` / `info.*` namespaces whose
+types and stat kinds come from the mapping), next to the raw source row
+(ADR-0006). No source information is lost.
 
 ## 4. Save isolation
 
@@ -108,6 +109,6 @@ re-import.
 
 ## 8. What is deliberately deferred
 
-Frontend, What-If engine, proactive monitoring, any predictive model,
-PostgreSQL, authentication/multi-user. Each is revisited after the slices
-it depends on are validated.
+Any predictive model, match simulation, HTML export parsing, PostgreSQL,
+authentication/multi-user, scheduled background monitoring (monitoring runs
+on demand). See `docs/known-limitations.md`.
