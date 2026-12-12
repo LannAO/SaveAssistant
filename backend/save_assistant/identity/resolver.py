@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from save_assistant.core.i18n import tr
 from save_assistant.ingestion.mapping import IdentitySpec
 from save_assistant.persistence.models import PlayerAlias
 
@@ -57,7 +58,7 @@ def resolve(session: Session, save_id: str, spec: IdentitySpec, values: dict) ->
     key, missing = identity_key(spec, values)
     if key is None:
         return Resolution(
-            "rejected", kind, None, norm, reason=f"Missing identity field(s): {missing}"
+            "rejected", kind, None, norm, reason=tr("Missing identity field(s): {fields}", fields=missing)
         )
     alias = session.scalars(
         select(PlayerAlias).where(
@@ -81,9 +82,6 @@ def resolve(session: Session, save_id: str, spec: IdentitySpec, values: dict) ->
                 key,
                 norm,
                 candidates=sorted(set(namesakes)),
-                reason=(
-                    "A player with the same name exists with different identity details "
-                    "(could be a namesake or changed data)."
-                ),
+                reason=tr("A player with the same name exists with different identity details (could be a namesake or changed data)."),
             )
     return Resolution("new", kind, key, norm)

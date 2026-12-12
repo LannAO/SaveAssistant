@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import { t } from "../i18n";
 import { Card, ErrorBox, JsonEditor, errorText } from "./ui";
 
 /** Edit a versioned document. Saving always creates a new version. */
@@ -26,16 +27,16 @@ export function DocEditor({ saveId, kind, name = "default", title, template, hel
     } catch (e) { setErr(errorText(e)); }
   };
   return (
-    <Card title={title} actions={<span className="text-xs text-slate-500">{current ? `current v${current.version}` : "not recorded"}</span>}>
+    <Card title={title} actions={<span className="text-xs text-slate-500">{current ? t("current v{version}", { version: current.version }) : t("not recorded")}</span>}>
       {help && <p className="mb-2 text-xs text-slate-600">{help}</p>}
       <JsonEditor value={text} onChange={setText} />
       <div className="mt-2 flex gap-2">
-        <input className="input flex-1" placeholder="Reason for change (optional)" value={reason} onChange={(e) => setReason(e.target.value)} />
-        <button className="btn" onClick={save}>Save as new version</button>
+        <input className="input flex-1" placeholder={t("Reason for change (optional)")} value={reason} onChange={(e) => setReason(e.target.value)} />
+        <button className="btn" onClick={save}>{t("Save as new version")}</button>
       </div>
       <ErrorBox error={err} />
       {history.length > 1 && (
-        <details className="mt-2 text-xs"><summary>History ({history.length} versions — previous versions are kept)</summary>
+        <details className="mt-2 text-xs"><summary>{t("History ({count} versions — previous versions are kept)", { count: history.length })}</summary>
           {history.map((h) => <div key={h.id}>v{h.version} · {h.created_at.slice(0, 16)} · {h.change_reason ?? "—"}</div>)}
         </details>
       )}

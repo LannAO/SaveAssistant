@@ -15,7 +15,12 @@ function watchErrors(page: Page) {
   return errors;
 }
 
+// The interface defaults to Portuguese. The first two tests pin English (the
+// source language); the real-export test runs in Portuguese and switches language.
+const english = (page: Page) => page.addInitScript(() => localStorage.setItem("lang", "en"));
+
 test("create a save, import a token table and visit every page", async ({ page, request }) => {
+  await english(page);
   const errors = watchErrors(page);
   expect((await request.post("/api/mappings", { data: mapping })).ok()).toBeTruthy();
 
@@ -55,6 +60,7 @@ test("create a save, import a token table and visit every page", async ({ page, 
 });
 
 test("rejects a non-CSV upload with an explicit message", async ({ page }) => {
+  await english(page);
   await page.goto("/");
   await page.fill('input[placeholder="Save name"]', `e2e-bad-${Date.now()}`);
   await page.click('button:has-text("Create")');
@@ -77,22 +83,29 @@ test("imports the real FM27 recruitment export and shows it in Recruitment", asy
   expect(created.ok()).toBeTruthy();
 
   await page.goto("/");
-  await page.fill('input[placeholder="Save name"]', `e2e-real-${Date.now()}`);
-  await page.click('button:has-text("Create")');
-  await page.click('nav >> text="Imports"');
+  await page.getByTestId("save-name").fill(`e2e-real-${Date.now()}`);
+  await page.getByTestId("save-create").click();
+  await expect(page.locator("h1", { hasText: "Painel" })).toBeVisible();
+  await page.click('nav >> text="Importações"');
   await page.setInputFiles("input[type=file]", `${REAL}.csv`);
-  await page.selectOption("select >> nth=0", "scouting");
+  await page.locator("main select").first().selectOption("scouting");
   await page.fill("input[type=date]", "2026-07-01");
-  await page.click('button:has-text("Upload")');
-  await page.click('button:has-text("Apply mapping & import")');
-  await expect(page.getByText(/Imported 171 · Rejected 0/)).toBeVisible();
+  await page.click('button:has-text("Enviar")');
+  await page.click('button:has-text("Aplicar mapeamento e importar")');
+  await expect(page.getByText(/Importadas 171 · Rejeitadas 0/)).toBeVisible();
 
-  await page.click('nav >> text="Recruitment"');
-  await page.click('button:has-text("Search")');
+  await page.click('nav >> text="Contratações"');
+  await page.click('button:has-text("Buscar")');
   // Values from the real file: Agustín Auzmendi, PL (C), 4,9M € - 9M €, 500 € - 625 € p/s.
   const row = page.locator("tr", { hasText: "Agustín Auzmendi" });
-  await expect(row).toContainText("4,900,000–9,000,000");
+  await expect(row).toContainText("4.900.000–9.000.000");
   await expect(row).toContainText("500–625");
-  await expect(row).toContainText("scout_knowledge: Completa");
+  await expect(row).toContainText("Conhecimento do olheiro: Completa");
+
+  // Switching to English reloads the page in English and keeps the save.
+  await page.getByTestId("lang").first().selectOption("en");
+  await expect(page.locator("main h1", { hasText: "Recruitment" })).toBeVisible();
+  await page.click('button:has-text("Search")');
+  await expect(page.locator("tr", { hasText: "Agustín Auzmendi" })).toContainText("4,900,000–9,000,000");
   expect(errors).toEqual([]);
 });

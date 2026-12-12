@@ -7,6 +7,8 @@ their midpoint and the result reports that uncertainty explicitly.
 
 from __future__ import annotations
 
+from save_assistant.core.i18n import tr
+
 
 def attribute_value(v) -> tuple[float | None, bool]:
     """Return (value, is_estimate)."""
@@ -44,5 +46,5 @@ def role_profile_score(data: dict, weights: dict[str, float]) -> dict:
         "attributes_missing": missing,
         "attributes_estimated_from_range": estimated,
         "weight_coverage": coverage,
-        "note": "Weighted mean on the export's attribute scale; not a performance prediction.",
+        "note": tr("Weighted mean on the export's attribute scale; not a performance prediction."),
     }

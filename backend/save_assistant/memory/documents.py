@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from save_assistant.core.errors import NotFound, ValidationFailed
+from save_assistant.core.i18n import tr
 from save_assistant.memory.schemas import KINDS
 from save_assistant.persistence.models import VersionedDocument
 from save_assistant.persistence.repo import require_save, scoped
@@ -15,7 +16,7 @@ from save_assistant.persistence.repo import require_save, scoped
 
 def _validate(kind: str, body: dict) -> dict:
     if kind not in KINDS:
-        raise ValidationFailed(f"Unknown document kind '{kind}'")
+        raise ValidationFailed(tr("Unknown document kind '{kind}'", kind=kind))
     try:
         return KINDS[kind].model_validate(body).model_dump(mode="json")
     except Exception as exc:  # pydantic.ValidationError
@@ -62,7 +63,7 @@ def current(session: Session, save_id: str, kind: str, name: str = "default") ->
 def require_current(session: Session, save_id: str, kind: str, name: str = "default") -> VersionedDocument:
     doc = current(session, save_id, kind, name)
     if doc is None:
-        raise NotFound(f"No {kind} '{name}' recorded for this save")
+        raise NotFound(tr("No {kind} '{name}' recorded for this save", kind=kind, name=name))
     return doc
 
 

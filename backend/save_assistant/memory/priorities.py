@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from save_assistant.core.clock import utcnow
 from save_assistant.core.errors import ValidationFailed
+from save_assistant.core.i18n import tr
 from save_assistant.persistence.models import Priority, PriorityEvent
 from save_assistant.persistence.repo import get_owned, require_save, scoped
 
@@ -27,7 +28,7 @@ def create(
 ) -> Priority:
     require_save(session, save_id)
     if severity not in SEVERITIES:
-        raise ValidationFailed(f"severity must be one of {sorted(SEVERITIES)}")
+        raise ValidationFailed(tr("severity must be one of {options}", options=sorted(SEVERITIES)))
     p = Priority(
         save_id=save_id, title=title, category=category, severity=severity, source=source,
         evidence=evidence, evidence_hash=evidence_hash(evidence), diagnosis=diagnosis,
@@ -45,11 +46,11 @@ def update(session: Session, save_id: str, priority_id: str, *, author: str, **c
     allowed = {"severity", "status", "title", "diagnosis", "decision_id", "evidence"}
     bad = set(changes) - allowed
     if bad:
-        raise ValidationFailed(f"Cannot change {sorted(bad)}")
+        raise ValidationFailed(tr("Cannot change {fields}", fields=sorted(bad)))
     if "severity" in changes and changes["severity"] not in SEVERITIES:
-        raise ValidationFailed("invalid severity")
+        raise ValidationFailed(tr("invalid severity"))
     if "status" in changes and changes["status"] not in STATUSES:
-        raise ValidationFailed("invalid status")
+        raise ValidationFailed(tr("invalid status"))
     diff = {}
     for k, v in changes.items():
         if v is None:

@@ -2,6 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { qs } from "./api";
 import { Badge, V } from "./components/ui";
 
+// Source strings are English; these tests pin English, the pt tests set Portuguese.
+beforeEach(() => localStorage.setItem("lang", "en"));
+
 describe("V (value display)", () => {
   it("renders missing values as a dash, never as 0", () => {
     render(<div data-testid="x"><V v={null} /><V v={undefined} /></div>);
@@ -33,4 +36,16 @@ describe("qs", () => {
 it("Badge shows the level", () => {
   render(<Badge level="low" />);
   expect(screen.getByText("low")).toBeInTheDocument();
+});
+
+describe("Portuguese (default language)", () => {
+  beforeEach(() => localStorage.removeItem("lang"));
+  it("formats numbers with pt-BR grouping", () => {
+    render(<div data-testid="p"><V v={{ min: 950000, max: 10000000 }} /> <V v={9750} /></div>);
+    expect(screen.getByTestId("p").textContent).toBe("950.000–10.000.000 9750");
+  });
+  it("translates the Badge level", () => {
+    render(<Badge level="low" />);
+    expect(screen.getByText("baixa")).toBeInTheDocument();
+  });
 });

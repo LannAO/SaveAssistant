@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from save_assistant.core.clock import utcnow
 from save_assistant.core.errors import Conflict, NotFound, ValidationFailed
+from save_assistant.core.i18n import tr
 from save_assistant.identity.resolver import normalize_name, resolve
 from save_assistant.ingestion import files
 from save_assistant.ingestion.mapping import MappingDefinition
@@ -97,9 +98,9 @@ def receive(
     """Store and profile an uploaded file. Returns (batch, is_duplicate)."""
     require_save(session, save_id)
     if scope not in SCOPES:
-        raise ValidationFailed(f"scope must be one of {sorted(SCOPES)}")
+        raise ValidationFailed(tr("scope must be one of {options}", options=sorted(SCOPES)))
     if len(content) > max_bytes:
-        raise ValidationFailed(f"File exceeds the {max_bytes} byte limit")
+        raise ValidationFailed(tr("File exceeds the {limit} byte limit", limit=max_bytes))
     digest = files.sha256(content)
     existing = session.scalars(
         scoped(ImportBatch, save_id).where(ImportBatch.sha256 == digest)
@@ -170,30 +171,29 @@ def apply(
 ) -> ImportBatch:
     batch = get_owned(session, ImportBatch, save_id, batch_id)
     if batch.status == "imported":
-        raise Conflict("This import has already been applied; snapshots are append-only.")
+        raise Conflict(tr("This import has already been applied; snapshots are append-only."))
     game_date = game_date or batch.game_date
     if game_date is None:
-        raise ValidationFailed("An in-game date is required to import snapshots.")
+        raise ValidationFailed(tr("An in-game date is required to import snapshots."))
     if mapping_id:
         mapping = session.get(SchemaMapping, mapping_id)
         if mapping is None:
-            raise NotFound(f"Mapping {mapping_id} not found")
+            raise NotFound(tr("Mapping {id} not found", id=mapping_id))
     else:
         candidates = matching_mappings(session, batch.header or [])
         if len(candidates) != 1:
             raise ValidationFailed(
-                "Choose a mapping explicitly: "
-                + ("none matches this header." if not candidates else "several match.")
+                tr("Choose a mapping explicitly: none matches this header.") if not candidates
+                else tr("Choose a mapping explicitly: several match.")
             )
         mapping = candidates[0]
     definition = MappingDefinition.model_validate(mapping.definition)
     if not definition.matches(batch.header or []):
         if definition.header_mode == "by_position":
-            raise ValidationFailed(
-                "Mapping does not fit this file: it reads columns by position and requires the "
-                "exact header line it was written for.")
+            raise ValidationFailed(tr(
+                "Mapping does not fit this file: it reads columns by position and requires the exact header line it was written for."))
         missing = sorted(set(definition.required_headers) - set(batch.header or []))
-        raise ValidationFailed(f"Mapping does not fit this file; missing headers {missing}")
+        raise ValidationFailed(tr("Mapping does not fit this file; missing headers {missing}", missing=missing))
 
     table = files.read_table(files.decode(batch.content, batch.encoding).text, batch.delimiter)
     header = table.header
@@ -234,14 +234,14 @@ def apply(
             identity_failed |= fatal
             _issue(
                 session, batch, line, header_name, "error" if fatal else "warning", code,
-                message + ("" if fatal else " — stored as missing; raw text kept"), cell,
+                message + ("" if fatal else tr(" — stored as missing; raw text kept")), cell,
             )
             issue_codes[code] += 1
         for col in definition.columns:
             if col.required and col.header in index and values.get(col.field) is None:
                 if not any(e[0] == col.header for e in row_errors):
                     _issue(session, batch, line, col.header, "error", "required_missing",
-                           "Required value is missing")
+                           tr("Required value is missing"))
                     issue_codes["required_missing"] += 1
                     identity_failed = True
         if identity_failed:
@@ -257,7 +257,7 @@ def apply(
         if res.alias_key in seen_keys:
             _issue(
                 session, batch, line, None, "error", "duplicate_in_file",
-                f"Same identity as line {seen_keys[res.alias_key]} in this file; not imported.",
+                tr("Same identity as line {line} in this file; not imported.", line=seen_keys[res.alias_key]),
             )
             issue_codes["duplicate_in_file"] += 1
             counts["rejected"] += 1
@@ -329,9 +329,9 @@ def resolve_review(
 ) -> IdentityReview:
     review = get_owned(session, IdentityReview, save_id, review_id)
     if review.status != "open":
-        raise Conflict("This review is already resolved")
+        raise Conflict(tr("This review is already resolved"))
     if create_new == bool(player_id):
-        raise ValidationFailed("Give exactly one of player_id or create_new=true")
+        raise ValidationFailed(tr("Give exactly one of player_id or create_new=true"))
     batch = get_owned(session, ImportBatch, save_id, review.batch_id)
     values = review.observed["values"]
     if create_new:

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from save_assistant.analytics.methodology import ALL
 from save_assistant.core.errors import ValidationFailed
+from save_assistant.core.i18n import tr
 from save_assistant.persistence.models import Player, Recommendation, RecommendationEvent
 from save_assistant.persistence.repo import get_owned, require_save, scoped
 
@@ -24,11 +25,11 @@ def create(
 ) -> Recommendation:
     require_save(session, save_id)
     if confidence not in CONFIDENCE:
-        raise ValidationFailed(f"confidence must be one of {sorted(CONFIDENCE)}")
+        raise ValidationFailed(tr("confidence must be one of {options}", options=sorted(CONFIDENCE)))
     if not confidence_reasons:
-        raise ValidationFailed("confidence_reasons must explain the confidence level")
+        raise ValidationFailed(tr("confidence_reasons must explain the confidence level"))
     if not evidence:
-        raise ValidationFailed("A recommendation must cite evidence")
+        raise ValidationFailed(tr("A recommendation must cite evidence"))
     for pid in related_player_ids or []:
         get_owned(session, Player, save_id, pid)
     rec = Recommendation(
@@ -48,7 +49,7 @@ def create(
 
 def set_status(session: Session, save_id: str, rec_id: str, status: str, note: str | None = None):
     if status not in STATUSES:
-        raise ValidationFailed(f"status must be one of {sorted(STATUSES)}")
+        raise ValidationFailed(tr("status must be one of {options}", options=sorted(STATUSES)))
     get_owned(session, Recommendation, save_id, rec_id)
     session.add(RecommendationEvent(save_id=save_id, recommendation_id=rec_id, status=status, note=note))
     session.flush()

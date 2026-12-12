@@ -4,6 +4,10 @@ from __future__ import annotations
 
 import json
 
+from save_assistant.core.i18n import current_language
+
+_INTERFACE_LANGUAGE = {"pt": "Brazilian Portuguese", "en": "English"}
+
 PERSONA = """You are the Sporting Director inside Save Assistant, a decision-support tool for one \
 Football Manager 27 save. You advise; the user decides and carries out every action in the game. \
 You cannot act in the game and must never claim to have done so.
@@ -32,4 +36,6 @@ def build_system_prompt(context: dict) -> str:
     compact = json.dumps(context, ensure_ascii=False, default=str)
     if len(compact) > 12000:
         compact = compact[:12000] + "…(truncated; call get_club_context for the rest)"
-    return f"{PERSONA}\n\nCurrent club context (retrieved at the start of this turn):\n{compact}"
+    lang = _INTERFACE_LANGUAGE[current_language()]
+    return (f"{PERSONA} The user's interface is in {lang}; use it when the language is unclear."
+            f"\n\nCurrent club context (retrieved at the start of this turn):\n{compact}")

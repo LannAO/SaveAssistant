@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
+from save_assistant.core.i18n import tr
 from save_assistant.ingestion.mapping import ColumnSpec, MappingDefinition
 from save_assistant.ingestion.positions import (
     PositionParseError,
@@ -58,15 +59,15 @@ def to_number(text: str, spec: ColumnSpec, m: MappingDefinition, *, integer: boo
     if money:
         if _LETTERS.search(t):
             # An undeclared suffix or unit would silently change the magnitude.
-            raise ValueError_("unknown_suffix", f"'{text}' has a suffix or unit the mapping does not declare")
+            raise ValueError_("unknown_suffix", tr("'{text}' has a suffix or unit the mapping does not declare", text=text))
         t = _NUM_CHARS.sub("", t)
     try:
         value = float(t) * mult
     except ValueError as exc:
-        raise ValueError_("not_a_number", f"'{text}' is not a number") from exc
+        raise ValueError_("not_a_number", tr("'{text}' is not a number", text=text)) from exc
     if integer:
         if value != int(value):
-            raise ValueError_("not_an_integer", f"'{text}' is not an integer")
+            raise ValueError_("not_an_integer", tr("'{text}' is not an integer", text=text))
         return int(value)
     return value
 
@@ -93,9 +94,9 @@ def convert(text: str, spec: ColumnSpec, m: MappingDefinition):
                 lo = to_number(parts[0], spec, m, integer=False)
                 hi = to_number(parts[1], spec, m, integer=False)
                 if lo > hi:
-                    raise ValueError_("bad_range", f"'{text}': lower bound above upper bound")
+                    raise ValueError_("bad_range", tr("'{text}': lower bound above upper bound", text=text))
                 return {"min": lo, "max": hi}
-            raise ValueError_("bad_range", f"'{text}' is not a range")
+            raise ValueError_("bad_range", tr("'{text}' is not a range", text=text))
         case "percent":
             return to_number(raw.rstrip("%").strip(), spec, m, integer=False)
         case "date":
@@ -104,7 +105,7 @@ def convert(text: str, spec: ColumnSpec, m: MappingDefinition):
                     return datetime.strptime(raw, fmt).date().isoformat()
                 except ValueError:
                     continue
-            raise ValueError_("bad_date", f"'{text}' does not match {spec.date_formats}")
+            raise ValueError_("bad_date", tr("'{text}' does not match {formats}", text=text, formats=spec.date_formats))
         case "int_range":
             parts = [p.strip() for p in raw.split("-")]
             if len(parts) == 1:
@@ -114,15 +115,15 @@ def convert(text: str, spec: ColumnSpec, m: MappingDefinition):
                 lo = to_number(parts[0], spec, m, integer=True)
                 hi = to_number(parts[1], spec, m, integer=True)
                 if lo > hi:
-                    raise ValueError_("bad_range", f"'{text}': lower bound above upper bound")
+                    raise ValueError_("bad_range", tr("'{text}': lower bound above upper bound", text=text))
                 return {"min": lo, "max": hi}
-            raise ValueError_("bad_range", f"'{text}' is not a range")
+            raise ValueError_("bad_range", tr("'{text}' is not a range", text=text))
         case "bool":
             if raw in spec.true_tokens:
                 return True
             if raw in spec.false_tokens:
                 return False
-            raise ValueError_("bad_bool", f"'{text}' is not a declared true/false token")
+            raise ValueError_("bad_bool", tr("'{text}' is not a declared true/false token", text=text))
         case "position_list":
             if m.position_parser in ("fm_notation", "fm_notation_pt"):
                 parser = parse_fm_positions if m.position_parser == "fm_notation" else parse_fm_positions_pt

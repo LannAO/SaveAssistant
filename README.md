@@ -37,6 +37,18 @@ Inspect a real export before writing its mapping:
 cd backend && python -m save_assistant.cli profile path/to/export.csv --out profile.md
 ```
 
+### Language
+
+The interface is in Brazilian Portuguese by default; English is selectable in
+the sidebar ("Idioma") and on the saves screen. The choice is kept in the
+browser. The frontend sends it to the API as the `X-Language` header (`pt` or
+`en`; API clients that send none get English), so server messages, import
+issues and monitoring priorities come back in the same language. Texts stored
+in the database keep the language of the request that created them. Source
+strings are English; translations live in `frontend/src/i18n-pt.ts` and
+`backend/save_assistant/core/i18n_pt.py`, and tests fail if a string is used
+without a translation.
+
 ### Runtime assistant (optional)
 
 Set `SAVE_ASSISTANT_AI_PROVIDER=anthropic` and authenticate with

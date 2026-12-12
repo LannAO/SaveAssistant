@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from statistics import median
 
+from save_assistant.core.i18n import tr
+
 
 @dataclass(frozen=True)
 class Computed:
@@ -65,10 +67,10 @@ def percentile_rank(value: float | None, pool: list[float | None], min_pool: int
     The pool should already contain ``value`` itself if the player is a member.
     """
     if value is None:
-        return Computed(None, "value missing")
+        return Computed(None, tr("value missing"))
     clean = [v for v in pool if v is not None]
     if len(clean) < min_pool:
-        return Computed(None, f"comparison pool too small ({len(clean)} < {min_pool})")
+        return Computed(None, tr("comparison pool too small ({n} < {min})", n=len(clean), min=min_pool))
     below = sum(1 for v in clean if v < value)
     equal = sum(1 for v in clean if v == value)
     return Computed(round(100.0 * (below + 0.5 * equal) / len(clean), 1))

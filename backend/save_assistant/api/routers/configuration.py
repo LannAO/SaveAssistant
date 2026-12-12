@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from save_assistant.api.deps import get_session, get_settings
 from save_assistant.core.config import Settings
 from save_assistant.core.errors import ValidationFailed
+from save_assistant.core.i18n import tr
 from save_assistant.memory import documents, monitor
 from save_assistant.memory.schemas import KINDS
 from save_assistant.persistence.models import CompetitionLevel, RoleProfile
@@ -29,7 +30,7 @@ class DocIn(BaseModel):
 
 def _kind(kind: str) -> str:
     if kind not in KINDS:
-        raise ValidationFailed(f"kind must be one of {sorted(KINDS)}")
+        raise ValidationFailed(tr("kind must be one of {options}", options=sorted(KINDS)))
     return kind
 
 
@@ -72,7 +73,7 @@ class RoleProfileIn(BaseModel):
 def create_role_profile(save_id: str, body: RoleProfileIn, session: Session = Depends(get_session)):
     require_save(session, save_id)
     if not body.attributes or any(not k.startswith("attr.") or v <= 0 for k, v in body.attributes.items()):
-        raise ValidationFailed("attributes must be attr.<name> keys with positive weights")
+        raise ValidationFailed(tr("attributes must be attr.<name> keys with positive weights"))
     current = session.scalar(select(func.max(RoleProfile.version)).where(
         RoleProfile.save_id == save_id, RoleProfile.role == body.role))
     p = RoleProfile(save_id=save_id, role=body.role, version=(current or 0) + 1,

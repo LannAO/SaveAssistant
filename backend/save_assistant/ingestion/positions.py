@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import re
 
+from save_assistant.core.i18n import tr
+
 # Base position codes and the sides each one can take.
 _BASES = {
     "GK": "",
@@ -78,22 +80,22 @@ def parse_fm_positions(text: str) -> list[dict]:
     for token in _split_top_level(text):
         m = _TOKEN.match(token)
         if not m:
-            raise PositionParseError(f"Unrecognised position token '{token}'")
+            raise PositionParseError(tr("Unrecognised position token '{token}'", token=token))
         bases, sides = m.group(1).split("/"), m.group(2) or ""
         for base in bases:
             if base not in _BASES:
-                raise PositionParseError(f"Unknown position code '{base}' in '{token}'")
+                raise PositionParseError(tr("Unknown position code '{code}' in '{token}'", code=base, token=token))
             allowed = _BASES[base]
             if not allowed:
                 if sides:
-                    raise PositionParseError(f"'{base}' does not take a side in '{token}'")
+                    raise PositionParseError(tr("'{code}' does not take a side in '{token}'", code=base, token=token))
                 out.append({"position": base, "side": "", "group": GROUPS[(base, "")]})
                 continue
             if not sides:
-                raise PositionParseError(f"'{base}' needs a side in '{token}'")
+                raise PositionParseError(tr("'{code}' needs a side in '{token}'", code=base, token=token))
             for side in sides:
                 if side not in allowed:
-                    raise PositionParseError(f"Side '{side}' invalid for '{base}' in '{token}'")
+                    raise PositionParseError(tr("Side '{side}' invalid for '{code}' in '{token}'", side=side, code=base, token=token))
                 out.append({"position": base, "side": side, "group": GROUPS[(base, side)]})
     return out
 
@@ -128,22 +130,22 @@ def parse_fm_positions_pt(text: str) -> list[dict]:
     for token in _split_top_level(text):
         m = _TOKEN.match(token)
         if not m:
-            raise PositionParseError(f"Unrecognised position token '{token}'")
+            raise PositionParseError(tr("Unrecognised position token '{token}'", token=token))
         bases, sides = m.group(1).split("/"), m.group(2) or ""
         for base in bases:
             if base not in _PT_BASES:
-                raise PositionParseError(f"Unknown position code '{base}' in '{token}'")
+                raise PositionParseError(tr("Unknown position code '{code}' in '{token}'", code=base, token=token))
             internal, allowed = _PT_BASES[base]
             if not allowed:
                 if sides:
-                    raise PositionParseError(f"'{base}' does not take a side in '{token}'")
+                    raise PositionParseError(tr("'{code}' does not take a side in '{token}'", code=base, token=token))
                 out.append({"label": base, "position": internal, "side": "", "group": GROUPS[(internal, "")]})
                 continue
             if not sides:
-                raise PositionParseError(f"'{base}' needs a side in '{token}'")
+                raise PositionParseError(tr("'{code}' needs a side in '{token}'", code=base, token=token))
             for side in sides:
                 if side not in allowed:
-                    raise PositionParseError(f"Side '{side}' invalid for '{base}' in '{token}'")
+                    raise PositionParseError(tr("Side '{side}' invalid for '{code}' in '{token}'", side=side, code=base, token=token))
                 internal_side = _PT_SIDES[side]
                 # The striker code carries a "(C)" side in this notation; the
                 # internal striker group has no side.
