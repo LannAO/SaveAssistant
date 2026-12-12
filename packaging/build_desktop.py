@@ -1,0 +1,57 @@
+"""Build the desktop executable with PyInstaller.
+
+Run from the repository root after `npm run build` in frontend/:
+
+    pip install -e "backend[anthropic]" pyinstaller
+    python packaging/build_desktop.py
+
+Produces dist/SaveAssistant(.exe): one file holding Python, the backend,
+the migrations and the built interface. It must be built on the platform it
+is for (Windows on Windows, macOS on macOS); the GitHub workflow
+.github/workflows/desktop.yml does that.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+import PyInstaller.__main__
+
+ROOT = Path(__file__).resolve().parents[1]
+SEP = os.pathsep
+
+
+def data(src: Path, dest: str) -> str:
+    return f"--add-data={src}{SEP}{dest}"
+
+
+def main() -> None:
+    dist = ROOT / "frontend" / "dist"
+    if not (dist / "index.html").exists():
+        sys.exit("frontend/dist is missing: run `npm run build` in frontend/ first")
+    PyInstaller.__main__.run([
+        str(ROOT / "packaging" / "launcher.py"),
+        "--name=SaveAssistant",
+        "--onefile",
+        "--console",
+        "--noconfirm",
+        f"--distpath={ROOT / 'dist'}",
+        f"--workpath={ROOT / 'build' / 'pyinstaller'}",
+        f"--specpath={ROOT / 'build'}",
+        data(dist, "frontend/dist"),
+        data(ROOT / "backend" / "alembic.ini", "backend"),
+        data(ROOT / "backend" / "migrations", "backend/migrations"),
+        f"--paths={ROOT / 'backend'}",
+        "--collect-submodules=save_assistant",
+        "--collect-submodules=uvicorn",
+        "--collect-submodules=alembic",
+        "--collect-data=alembic",
+        "--hidden-import=anthropic",
+        "--exclude-module=pytest",
+    ])
+
+
+if __name__ == "__main__":
+    main()

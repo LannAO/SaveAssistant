@@ -170,3 +170,21 @@ elenco, desempenho e contratos.
 - **Não traduzido, de propósito:** nomes de campos canônicos e tipos dentro do
   JSON de mapeamento (`name`, `money_range`…), porque são parte do formato. O
   mesmo vale para as descrições de campos usadas por quem escreve mapeamentos.
+
+## 11. Adendo — versão para computador (sem instalar nada)
+
+- **O que é:** um executável único (`SaveAssistant-Windows.exe` ou
+  `SaveAssistant-macOS.zip`) com Python, servidor, migrações e interface. Ao
+  abrir, ele inicia o servidor e abre o navegador; fechar a janela encerra.
+- **Onde baixar:** na página **Releases** do repositório, versão
+  "desktop-latest". O GitHub gera os arquivos a cada atualização da main
+  (`.github/workflows/desktop.yml`). Antes de publicar, cada executável é
+  iniciado e testado no próprio sistema.
+- **Dados:** ficam na pasta de dados do usuário (Windows:
+  `%LOCALAPPDATA%\SaveAssistant`; Mac: `~/Library/Application Support/SaveAssistant`),
+  então baixar uma versão nova não apaga nada.
+- **Avisos de segurança:** os arquivos não são assinados digitalmente. No Windows,
+  clique em "Mais informações" e depois em "Executar assim mesmo". No Mac, clique
+  com o botão direito, escolha "Abrir" e confirme.
+- **Testado aqui:** a versão para Linux foi montada e iniciada com uma pasta de
+  dados vazia; importou o CSV real (171 linhas) e respondeu em português.
