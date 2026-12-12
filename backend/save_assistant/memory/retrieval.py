@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
+from save_assistant.core.i18n import tr
 from save_assistant.intelligence import snapshots as S
 from save_assistant.memory import decisions, documents, priorities, recommendations
 from save_assistant.persistence.models import ImportBatch
@@ -83,7 +84,7 @@ def retrieve(
         "recommendations": [
             {"nature": "ai_interpretation" if r["author"] == "assistant" else "human_input",
              "made_on_game_date": r["game_date"],
-             "warning": "Past assessment: re-check against current data before relying on it.",
+             "warning": tr("Past assessment: re-check against current data before relying on it."),
              **{k: r[k] for k in ("id", "topic", "summary", "confidence", "status", "created_at")}}
             for r in recs
         ],

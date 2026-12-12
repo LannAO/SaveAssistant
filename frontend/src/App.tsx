@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { api } from "./api";
 import { ErrorBox, Loading } from "./components/ui";
+import { LANGS, getLang, setLang, t, type Lang } from "./i18n";
 import Saves from "./pages/Saves";
 
 const Assistant = lazy(() => import("./pages/Assistant"));
@@ -18,10 +19,10 @@ const Tactics = lazy(() => import("./pages/Tactics"));
 export type Save = { id: string; name: string; club_name: string | null };
 export type Nav = (page: string, arg?: string) => void;
 
-const PAGES: [string, string][] = [
-  ["dashboard", "Dashboard"], ["imports", "Imports"], ["squad", "Squad"], ["performance", "Performance"],
-  ["recruitment", "Recruitment"], ["tactics", "Tactics"], ["club", "Identity & Plan"],
-  ["priorities", "Priorities"], ["decisions", "Decisions"], ["assistant", "Sporting Director"],
+const PAGES = (): [string, string][] => [
+  ["dashboard", t("Dashboard")], ["imports", t("Imports")], ["squad", t("Squad")], ["performance", t("Performance")],
+  ["recruitment", t("Recruitment")], ["tactics", t("Tactics")], ["club", t("Identity & Plan")],
+  ["priorities", t("Priorities")], ["decisions", t("Decisions")], ["assistant", t("Sporting Director")],
 ];
 
 function parseHash(): [string, string | undefined] {
@@ -52,7 +53,7 @@ export default function App() {
     setError(null);
   };
 
-  if (!save) return <Shell><Saves onSelect={choose} /></Shell>;
+  if (!save) return <Shell><div className="flex justify-end p-3"><LangSwitch /></div><Saves onSelect={choose} /></Shell>;
 
   const props = { saveId: save.id, nav };
   const body = {
@@ -67,23 +68,34 @@ export default function App() {
     <Shell>
       <div className="flex min-h-screen">
         <aside className="w-56 shrink-0 border-r border-slate-200 bg-white p-3">
-          <div className="mb-1 text-xs uppercase tracking-wide text-slate-500">Save</div>
+          <div className="mb-1 text-xs uppercase tracking-wide text-slate-500">{t("Current save")}</div>
           <div className="mb-3 font-semibold">{save.name}</div>
           {save.club_name && <div className="-mt-3 mb-3 text-sm text-slate-500">{save.club_name}</div>}
           <nav className="flex flex-col gap-0.5">
-            {PAGES.map(([k, label]) => (
+            {PAGES().map(([k, label]) => (
               <a key={k} href={`#/${k}`}
                 className={`rounded px-2 py-1 text-sm ${page === k ? "bg-slate-900 text-white" : "hover:bg-slate-100"}`}>
                 {label}
               </a>
             ))}
           </nav>
-          <button className="btn-ghost mt-4 w-full" onClick={() => choose(null)}>Switch save</button>
-          <p className="mt-4 text-xs text-slate-400">Save Assistant advises. You decide and act in the game.</p>
+          <button className="btn-ghost mt-4 w-full" onClick={() => choose(null)}>{t("Switch save")}</button>
+          <p className="mt-4 text-xs text-slate-400">{t("Save Assistant advises. You decide and act in the game.")}</p>
+          <div className="mt-4"><LangSwitch /></div>
         </aside>
         <main className="min-w-0 flex-1 p-6"><ErrorBox error={error} /><Suspense fallback={<Loading loading />}>{body}</Suspense></main>
       </div>
     </Shell>
+  );
+}
+
+function LangSwitch() {
+  return (
+    <label className="text-xs text-slate-500">{t("Language")}{" "}
+      <select className="input py-0 text-xs" value={getLang()} onChange={(e) => setLang(e.target.value as Lang)} data-testid="lang">
+        {LANGS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+      </select>
+    </label>
   );
 }
 

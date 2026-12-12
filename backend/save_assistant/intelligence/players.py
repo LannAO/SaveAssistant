@@ -9,6 +9,7 @@ from save_assistant.analytics.development import snapshot_delta
 from save_assistant.analytics.metrics import per90, reliability_band
 from save_assistant.core.config import AnalyticsDefaults
 from save_assistant.core.errors import ValidationFailed
+from save_assistant.core.i18n import tr
 from save_assistant.intelligence import snapshots as S
 from save_assistant.persistence.models import Player, PlayerSnapshot
 from save_assistant.persistence.repo import get_owned, scoped
@@ -94,7 +95,7 @@ def player_profile(session: Session, save_id: str, player_id: str, cfg: Analytic
         },
         "performance": _per90_block(latest, meta, cfg),
         "development": development
-        or {"note": "Fewer than two snapshots with attributes; no development observed yet."},
+        or {"note": tr("Fewer than two snapshots with attributes; no development observed yet.")},
         "history": [
             {
                 "snapshot_id": s.id,
@@ -117,7 +118,7 @@ def compare_players(
     fields: list[str] | None = None,
 ) -> dict:
     if len(player_ids) < 2:
-        raise ValidationFailed("Compare needs at least two players")
+        raise ValidationFailed(tr("Compare needs at least two players"))
     latest = S.latest_snapshots(session, save_id)
     rows = []
     for pid in player_ids:
@@ -146,7 +147,7 @@ def compare_players(
     dates = {r.get("as_of") for r in rows if r.get("available")}
     caveats = []
     if len(comps) > 1:
-        caveats.append("Players produced their statistics in different competitions.")
+        caveats.append(tr("Players produced their statistics in different competitions."))
     if len(dates) > 1:
-        caveats.append("Snapshots are from different in-game dates.")
+        caveats.append(tr("Snapshots are from different in-game dates."))
     return {"players": rows, "caveats": caveats}

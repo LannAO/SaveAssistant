@@ -71,3 +71,12 @@ ids that belong to another save (404).
 `POST /documents/{squad_requirements|strategic_plan}/{name}` include a
 `monitor` field: the summary of the monitoring run they triggered, or `null`
 when automatic monitoring is disabled (or the import did not complete).
+
+## Language
+
+Send `X-Language: pt` or `X-Language: en` with any request. It selects the
+language of error messages and of texts the server writes (import issues,
+notes, monitoring priorities). Without the header, or with any other value,
+the server answers in English. Stored texts are not re-translated later.
+Enumerated values (statuses, scopes, severities…) are always returned in
+English; the interface translates them for display.

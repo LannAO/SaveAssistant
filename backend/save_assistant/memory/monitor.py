@@ -9,6 +9,7 @@ from __future__ import annotations
 from sqlalchemy.orm import Session
 
 from save_assistant.core.config import AnalyticsDefaults
+from save_assistant.core.i18n import tr
 from save_assistant.intelligence import squad as SQ
 from save_assistant.memory import documents, priorities
 from save_assistant.memory.consistency import check_plan
@@ -21,18 +22,17 @@ def run(session: Session, save_id: str, cfg: AnalyticsDefaults) -> dict:
         sev = "high" if p["days_remaining"] <= cfg.contract_urgent_days else "medium"
         pr, act = priorities.upsert_from_monitor(
             session, save_id, dedupe_key=f"contract:{p['player_id']}",
-            title=f"Contract of {p['name']} ends {p['contract_expiry']}", category="contract",
+            title=tr("Contract of {name} ends {date}", name=p["name"], date=p["contract_expiry"]), category="contract",
             severity=sev, evidence={"contract_watch": p, "window_days": cfg.contract_watch_days},
-            diagnosis=f"{p['days_remaining']} in-game days remain on the contract (as of {p['as_of']}).",
+            diagnosis=tr("{days} in-game days remain on the contract (as of {as_of}).", days=p["days_remaining"], as_of=p["as_of"]),
         )
         actions.append({"priority_id": pr.id, "action": act, "key": pr.dedupe_key})
     for p in watch["expiry_before_export_date"]:
         pr, act = priorities.upsert_from_monitor(
             session, save_id, dedupe_key=f"data:contract_past:{p['player_id']}",
-            title=f"Check data: contract date of {p['name']} is before the export date", category="data_quality",
+            title=tr("Check data: contract date of {name} is before the export date", name=p["name"]), category="data_quality",
             severity="medium", evidence={"finding": p},
-            diagnosis=(f"Contract expiry {p['contract_expiry']} is {p['days_past']} days before the in-game date "
-                       f"{p['as_of']}. Check the import's in-game date and the contract column mapping."),
+            diagnosis=tr("Contract expiry {date} is {days} days before the in-game date {as_of}. Check the import's in-game date and the contract column mapping.", date=p["contract_expiry"], days=p["days_past"], as_of=p["as_of"]),
         )
         actions.append({"priority_id": pr.id, "action": act, "key": pr.dedupe_key})
     req = documents.current(session, save_id, "squad_requirements")
@@ -40,16 +40,16 @@ def run(session: Session, save_id: str, cfg: AnalyticsDefaults) -> dict:
     for s in depth["shortages"]:
         pr, act = priorities.upsert_from_monitor(
             session, save_id, dedupe_key=f"depth:{s['group']}",
-            title=f"Squad depth below requirement in {s['group']}", category="squad_depth",
+            title=tr("Squad depth below requirement in {group}", group=s["group"]), category="squad_depth",
             severity="medium", evidence={"shortage": s, "requirements_version": req.version},
-            diagnosis=f"{s['have']} player(s) listed for {s['group']}; your requirement is {s['required']}.",
+            diagnosis=tr("{have} player(s) listed for {group}; your requirement is {required}.", have=s["have"], group=s["group"], required=s["required"]),
         )
         actions.append({"priority_id": pr.id, "action": act, "key": pr.dedupe_key})
     plan = check_plan(session, save_id, cfg)
     for f in plan.get("findings", []):
         key = f"plan:{f['type']}:{f.get('player_id') or f.get('objective_id')}"
         pr, act = priorities.upsert_from_monitor(
-            session, save_id, dedupe_key=key, title=f"Plan check: {f['detail']}",
+            session, save_id, dedupe_key=key, title=tr("Plan check: {detail}", detail=f["detail"]),
             category="strategy", severity="high" if f["type"] in ("contradiction", "contract_risk") else "medium",
             evidence={"finding": f, "plan_version": plan.get("plan_version")}, diagnosis=f["detail"],
         )

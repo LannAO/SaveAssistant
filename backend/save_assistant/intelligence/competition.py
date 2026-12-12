@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from save_assistant.analytics import methodology as M
 from save_assistant.analytics.metrics import per90, percentile_rank
 from save_assistant.core.config import AnalyticsDefaults
+from save_assistant.core.i18n import tr
 from save_assistant.intelligence import snapshots as S
 from save_assistant.persistence.models import CompetitionLevel, Player
 from save_assistant.persistence.repo import get_owned, scoped
@@ -28,7 +29,7 @@ def competition_context(
     latest = S.latest_snapshots(session, save_id)
     snap = latest.get(player_id)
     if snap is None:
-        return {"player_id": player_id, "available": False, "reason": "No snapshots"}
+        return {"player_id": player_id, "available": False, "reason": tr("No snapshots")}
     comp = snap.data.get("competition")
     groups = S.groups(snap)
     meta = S.field_meta(session, save_id, {s.batch_id for s in latest.values()})
@@ -58,18 +59,15 @@ def competition_context(
         }
     lv = levels(session, save_id)
     own = S.own_competition(session, save_id)
-    transfer = {"assessed": False, "reason": "Competition levels not configured for both competitions."}
+    transfer = {"assessed": False, "reason": tr("Competition levels not configured for both competitions.")}
     if comp and own and comp in lv and own in lv:
         diff = lv[comp] - lv[own]
         if diff > 0:
-            note = (
-                f"Production observed in a competition you rated {diff} level(s) below your own. "
-                "Strong numbers there do not establish equivalent output at your level."
-            )
+            note = tr("Production observed in a competition you rated {diff} level(s) below your own. Strong numbers there do not establish equivalent output at your level.", diff=diff)
         elif diff < 0:
-            note = "Production observed in a competition you rated above your own."
+            note = tr("Production observed in a competition you rated above your own.")
         else:
-            note = "Same level as your competition, per your configuration."
+            note = tr("Same level as your competition, per your configuration.")
         transfer = {"assessed": True, "level_difference": diff, "note": note, "basis": "user-defined ordinal levels"}
     return {
         "player_id": player_id,
@@ -86,5 +84,5 @@ def competition_context(
         "metrics": metrics,
         "transferability": transfer,
         "methodology": M.COMPETITION,
-        "caveat": "Imported data covers only the players you exported; pools are not the full league.",
+        "caveat": tr("Imported data covers only the players you exported; pools are not the full league."),
     }

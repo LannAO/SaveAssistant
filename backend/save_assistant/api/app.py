@@ -21,6 +21,24 @@ from save_assistant.api.routers import (
 from save_assistant.core.config import Settings
 from save_assistant.core.db import make_engine, make_session_factory, run_migrations
 from save_assistant.core.errors import SaveAssistantError
+from save_assistant.core.i18n import reset_language, set_language
+
+
+class LanguageMiddleware:
+    """Sets the message language from the X-Language header for the request."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        headers = dict(scope.get("headers") or [])
+        token = set_language(headers.get(b"x-language", b"").decode().lower() or None)
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            reset_language(token)
 
 
 def create_app(settings: Settings | None = None, *, provider=None) -> FastAPI:
@@ -33,6 +51,7 @@ def create_app(settings: Settings | None = None, *, provider=None) -> FastAPI:
     app.state.session_factory = make_session_factory(engine)
     app.state.provider_override = provider  # tests inject a scripted provider here
 
+    app.add_middleware(LanguageMiddleware)
     app.add_middleware(
         CORSMiddleware, allow_origins=list(settings.cors_origins), allow_methods=["*"],
         allow_headers=["*"],

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from save_assistant.assistant.providers.base import ChatMessage, ProviderResponse, ToolSpec
 from save_assistant.core.errors import AssistantUnavailable
+from save_assistant.core.i18n import tr
 
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
@@ -22,7 +23,7 @@ class AnthropicProvider:
                 import anthropic
             except ImportError as exc:  # pragma: no cover
                 raise AssistantUnavailable(
-                    "The 'anthropic' package is not installed (pip install save-assistant[anthropic])."
+                    tr("The 'anthropic' package is not installed (pip install save-assistant[anthropic]).")
                 ) from exc
             client = anthropic.Anthropic()
         self.client = client
@@ -82,13 +83,13 @@ class AnthropicProvider:
             else:
                 resp = self.client.messages.create(**params)
         except anthropic.AuthenticationError as exc:
-            raise AssistantUnavailable("AI provider rejected the credentials.") from exc
+            raise AssistantUnavailable(tr("AI provider rejected the credentials.")) from exc
         except anthropic.RateLimitError as exc:
-            raise AssistantUnavailable("AI provider rate limit reached; try again shortly.") from exc
+            raise AssistantUnavailable(tr("AI provider rate limit reached; try again shortly.")) from exc
         except anthropic.APIStatusError as exc:
-            raise AssistantUnavailable(f"AI provider error {exc.status_code}.") from exc
+            raise AssistantUnavailable(tr("AI provider error {code}.", code=exc.status_code)) from exc
         except anthropic.APIConnectionError as exc:
-            raise AssistantUnavailable("Could not reach the AI provider.") from exc
+            raise AssistantUnavailable(tr("Could not reach the AI provider.")) from exc
         refusal = None
         if resp.stop_reason == "refusal" and getattr(resp, "stop_details", None):
             refusal = resp.stop_details.model_dump(mode="json")

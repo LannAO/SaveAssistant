@@ -145,3 +145,28 @@ arquivo real pela interface.
 **O que ainda falta de dados reais:** exportações do próprio elenco, com
 minutos, estatísticas, atributos e contratos, para validar as análises de
 elenco, desempenho e contratos.
+
+## 10. Adendo — interface em português (com opção de inglês)
+
+- **Idioma padrão:** português do Brasil. O inglês pode ser escolhido no seletor
+  "Idioma" do menu lateral e da tela de saves. A escolha fica salva no navegador;
+  ao trocar, a página recarrega.
+- **Servidor:** cada requisição leva o cabeçalho `X-Language`. Mensagens de erro,
+  problemas de importação, notas das análises e prioridades do monitoramento
+  saem no idioma escolhido. Sem o cabeçalho, a API responde em inglês, o que
+  mantém clientes antigos funcionando. Textos já gravados ficam no idioma em que
+  foram criados.
+- **O Diretor Esportivo (IA)** recebe o idioma da interface e o usa quando a
+  pergunta não deixar o idioma claro.
+- **Números** seguem o idioma: em português aparecem como `4.900.000–9.000.000`;
+  em inglês, como `4,900,000–9,000,000`.
+- **Valores vindos da API** (situação, escopo, gravidade, grupos de posição,
+  campos como "Conhecimento do olheiro") são traduzidos só na tela. No banco e
+  na API continuam com os mesmos códigos.
+- **Garantias:** testes no backend e no frontend procuram todos os textos
+  traduzíveis no código e falham se faltar uma tradução ou se os marcadores
+  (`{nome}`) não baterem. O teste de navegador com o CSV real roda em português,
+  troca para inglês e confere as duas formatações.
+- **Não traduzido, de propósito:** nomes de campos canônicos e tipos dentro do
+  JSON de mapeamento (`name`, `money_range`…), porque são parte do formato. O
+  mesmo vale para as descrições de campos usadas por quem escreve mapeamentos.

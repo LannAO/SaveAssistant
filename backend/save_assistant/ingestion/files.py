@@ -12,6 +12,7 @@ import io
 from dataclasses import dataclass
 
 from save_assistant.core.errors import UnsupportedFile, ValidationFailed
+from save_assistant.core.i18n import tr
 
 CANDIDATE_DELIMITERS = [",", ";", "\t", "|"]
 # Tried in order when the file has no BOM. cp1252 is a last resort and always
@@ -42,18 +43,18 @@ def sha256(content: bytes) -> str:
 
 def decode(content: bytes, encoding: str | None = None) -> DecodedText:
     if not content:
-        raise ValidationFailed("The file is empty.")
+        raise ValidationFailed(tr("The file is empty."))
     if encoding:
         try:
             return DecodedText(content.decode(encoding), encoding)
         except (UnicodeDecodeError, LookupError) as exc:
-            raise ValidationFailed(f"Could not decode the file as {encoding}: {exc}") from exc
+            raise ValidationFailed(tr("Could not decode the file as {encoding}: {error}", encoding=encoding, error=exc)) from exc
     if content.startswith(b"\xef\xbb\xbf"):
         return DecodedText(content[3:].decode("utf-8"), "utf-8-sig")
     if content.startswith((b"\xff\xfe", b"\xfe\xff")):
         return DecodedText(content.decode("utf-16"), "utf-16")
     if b"\x00" in content[:4096]:
-        raise UnsupportedFile("The file looks binary (contains NUL bytes) and has no UTF-16 BOM.")
+        raise UnsupportedFile(tr("The file looks binary (contains NUL bytes) and has no UTF-16 BOM."))
     try:
         return DecodedText(content.decode("utf-8"), "utf-8")
     except UnicodeDecodeError:
@@ -61,7 +62,7 @@ def decode(content: bytes, encoding: str | None = None) -> DecodedText:
         return DecodedText(
             text,
             "cp1252",
-            ("File is not valid UTF-8; decoded as cp1252. Check accented names.",),
+            (tr("File is not valid UTF-8; decoded as cp1252. Check accented names."),),
         )
 
 
@@ -89,14 +90,14 @@ def detect_delimiter(text: str) -> str:
         if score > best_score:
             best, best_score = d, score
     if best is None:
-        raise UnsupportedFile("Could not detect a column delimiter in the file.")
+        raise UnsupportedFile(tr("Could not detect a column delimiter in the file."))
     return best
 
 
 def read_table(text: str, delimiter: str | None = None) -> TableData:
     if container_type(text) == "html":
         raise UnsupportedFile(
-            "This file is an HTML export. Only delimited text (CSV) is supported for now."
+            tr("This file is an HTML export. Only delimited text (CSV) is supported for now.")
         )
     delim = delimiter or detect_delimiter(text)
     reader = csv.reader(io.StringIO(text), delimiter=delim)
@@ -104,22 +105,22 @@ def read_table(text: str, delimiter: str | None = None) -> TableData:
     # Drop fully empty lines but remember line numbers (1-based, header = line 1).
     numbered = [(i + 1, r) for i, r in enumerate(all_rows) if any(c.strip() for c in r)]
     if not numbered:
-        raise ValidationFailed("The file contains no rows.")
+        raise ValidationFailed(tr("The file contains no rows."))
     _, header = numbered[0]
     header = [h.strip() for h in header]
     problems: list[tuple[int, str]] = []
     if len(set(header)) != len(header):
         dupes = sorted({h for h in header if header.count(h) > 1})
-        problems.append((1, f"Duplicate header names: {dupes}"))
+        problems.append((1, tr("Duplicate header names: {names}", names=dupes)))
     if any(h == "" for h in header):
-        problems.append((1, "Header contains empty column names."))
+        problems.append((1, tr("Header contains empty column names.")))
     rows: list[list[str]] = []
     line_numbers: list[int] = []
     for line_no, row in numbered[1:]:
         line_numbers.append(line_no)
         if len(row) != len(header):
             problems.append(
-                (line_no, f"Row has {len(row)} cells but the header has {len(header)}.")
+                (line_no, tr("Row has {cells} cells but the header has {columns}.", cells=len(row), columns=len(header)))
             )
         rows.append(row)
     return TableData(

@@ -22,6 +22,7 @@ from save_assistant.analytics.metrics import (
 )
 from save_assistant.core.config import AnalyticsDefaults
 from save_assistant.core.errors import ValidationFailed
+from save_assistant.core.i18n import tr
 from save_assistant.intelligence import snapshots as S
 from save_assistant.persistence.models import PlayerSnapshot
 
@@ -59,7 +60,7 @@ def _row(snap: PlayerSnapshot, name: str, mins_field: str | None, cfg: Analytics
 def squad_overview(session: Session, save_id: str, cfg: AnalyticsDefaults) -> dict:
     squad = S.current_squad(session, save_id)
     if not squad:
-        return {"players": [], "summary": {"count": 0}, "note": "No own-squad import yet."}
+        return {"players": [], "summary": {"count": 0}, "note": tr("No own-squad import yet.")}
     names = S.player_names(session, save_id, squad)
     meta = S.field_meta(session, save_id, {s.batch_id for s in squad.values()})
     mins = S.minutes_field(meta)
@@ -106,9 +107,9 @@ def positional_depth(session: Session, save_id: str, requirements: dict | None) 
         "requirements_configured": bool(mins),
         "shortages": shortages,
         "note": (
-            "Shortages are judged only against the squad requirements you configured."
+            tr("Shortages are judged only against the squad requirements you configured.")
             if mins
-            else "No squad requirements configured: counts shown without judgement."
+            else tr("No squad requirements configured: counts shown without judgement.")
         ),
         "methodology": M.SQUAD,
     }
@@ -149,7 +150,7 @@ def contract_watch(session: Session, save_id: str, window_days: int) -> dict:
 def wage_structure(session: Session, save_id: str) -> dict:
     squad = S.current_squad(session, save_id)
     if not squad:
-        return {"available": False, "reason": "No own-squad import yet."}
+        return {"available": False, "reason": tr("No own-squad import yet.")}
     names = S.player_names(session, save_id, squad)
     meta = S.field_meta(session, save_id, {s.batch_id for s in squad.values()})
     wages = {pid: s.data.get("wage") for pid, s in squad.items()}
@@ -157,8 +158,7 @@ def wage_structure(session: Session, save_id: str) -> dict:
         ranged = {pid: bounds(w) for pid, w in wages.items() if w is not None}
         return {
             "available": False,
-            "reason": "Some wages in the current squad data are ranges (estimates); shares and "
-                      "totals would need a single value, which the export does not give.",
+            "reason": tr("Some wages in the current squad data are ranges (estimates); shares and totals would need a single value, which the export does not give."),
             "unit": (meta.get("wage") or {}).get("unit"),
             "total_min": sum(b[0] for b in ranged.values()),
             "total_max": sum(b[1] for b in ranged.values()),
@@ -168,7 +168,7 @@ def wage_structure(session: Session, save_id: str) -> dict:
     wages = {pid: (bounds(w)[0] if w is not None else None) for pid, w in wages.items()}
     known = {pid: w for pid, w in wages.items() if w is not None}
     if not known:
-        return {"available": False, "reason": "No wage values in the current squad data."}
+        return {"available": False, "reason": tr("No wage values in the current squad data.")}
     total = sum(known.values())
     ranked = sorted(known.items(), key=lambda kv: -kv[1])
     per_group: dict[str, float] = defaultdict(float)
@@ -196,8 +196,8 @@ def wage_structure(session: Session, save_id: str) -> dict:
         "by_position_group": {g: round(v, 2) for g, v in sorted(per_group.items())},
         "methodology": M.FINANCE,
         "notes": [
-            "A player listed in several position groups has their wage split evenly across them.",
-            "Wage unit is as declared in the import mapping; no conversion is applied.",
+            tr("A player listed in several position groups has their wage split evenly across them."),
+            tr("Wage unit is as declared in the import mapping; no conversion is applied."),
         ],
     }
 
@@ -219,7 +219,7 @@ def performance_table(
     values but no percentile.
     """
     if pool_scope not in {"own_squad", "scouting", "all"}:
-        raise ValidationFailed("pool_scope must be own_squad, scouting or all")
+        raise ValidationFailed(tr("pool_scope must be own_squad, scouting or all"))
     if pool_scope == "own_squad":
         snaps = S.current_squad(session, save_id)
     else:
@@ -231,7 +231,7 @@ def performance_table(
     if metrics:
         unknown = [m for m in metrics if m not in stat_fields]
         if unknown:
-            raise ValidationFailed(f"Unknown or non-comparable metrics: {unknown}")
+            raise ValidationFailed(tr("Unknown or non-comparable metrics: {metrics}", metrics=unknown))
         stat_fields = metrics
     names = S.player_names(session, save_id, snaps)
     rows = []
@@ -246,7 +246,7 @@ def performance_table(
             if meta[f]["stat_kind"] == "count":
                 values[f] = {"raw": raw, **per90(raw, minutes).as_dict(), "basis": "per90"}
             else:
-                values[f] = {"raw": raw, "value": raw, "reason": None if raw is not None else "statistic missing", "basis": "as_exported"}
+                values[f] = {"raw": raw, "value": raw, "reason": None if raw is not None else tr("statistic missing"), "basis": "as_exported"}
         rows.append(
             {
                 "player_id": pid,
@@ -276,11 +276,10 @@ def performance_table(
     caveats = []
     if len(competitions) > 1:
         caveats.append(
-            "The pool mixes competitions; percentiles compare raw production across "
-            "different competitive levels and are not adjusted for league strength."
+            tr("The pool mixes competitions; percentiles compare raw production across different competitive levels and are not adjusted for league strength.")
         )
     if mins_field is None:
-        caveats.append("No unique minutes field in the mappings; per-90 values are unavailable.")
+        caveats.append(tr("No unique minutes field in the mappings; per-90 values are unavailable."))
     return {
         "group": group,
         "pool_scope": pool_scope,

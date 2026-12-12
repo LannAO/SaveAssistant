@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from save_assistant.api.deps import get_session, get_settings
 from save_assistant.core.config import Settings
 from save_assistant.core.errors import ValidationFailed
+from save_assistant.core.i18n import tr
 from save_assistant.ingestion import service
 from save_assistant.memory import monitor
 from save_assistant.persistence.models import IdentityReview, ImportBatch
@@ -130,7 +131,7 @@ class ResolveIn(BaseModel):
 def resolve_review(save_id: str, review_id: str, body: ResolveIn, session: Session = Depends(get_session),
                    settings: Settings = Depends(get_settings)):
     if body.player_id is None and not body.create_new:
-        raise ValidationFailed("Give player_id or create_new=true")
+        raise ValidationFailed(tr("Give player_id or create_new=true"))
     r = service.resolve_review(session, save_id, review_id, player_id=body.player_id, create_new=body.create_new)
     summary = monitor.run_after_change(session, save_id, settings.analytics, settings.auto_monitor,
                                        trigger=f"identity_review:{r.id}")

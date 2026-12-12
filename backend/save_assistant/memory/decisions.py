@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from save_assistant.core.errors import ValidationFailed
+from save_assistant.core.i18n import tr
 from save_assistant.persistence.models import Decision, DecisionEntry, Player, Recommendation
 from save_assistant.persistence.repo import get_owned, require_save, scoped
 
@@ -83,11 +84,11 @@ STAGE_MODELS = {
 
 def _validate_stage(stage: str, content: dict) -> dict:
     if stage not in STAGE_MODELS:
-        raise ValidationFailed(f"stage must be one of {STAGES}")
+        raise ValidationFailed(tr("stage must be one of {options}", options=STAGES))
     try:
         return STAGE_MODELS[stage].model_validate(content).model_dump(mode="json")
     except Exception as exc:
-        raise ValidationFailed(f"Invalid {stage} content: {exc}") from exc
+        raise ValidationFailed(tr("Invalid {stage} content: {error}", stage=stage, error=exc)) from exc
 
 
 def create_decision(
@@ -109,13 +110,13 @@ def create_decision(
 ) -> Decision:
     require_save(session, save_id)
     if origin not in ORIGINS:
-        raise ValidationFailed(f"origin must be one of {sorted(ORIGINS)}")
+        raise ValidationFailed(tr("origin must be one of {options}", options=sorted(ORIGINS)))
     if category not in CATEGORIES:
-        raise ValidationFailed(f"category must be one of {sorted(CATEGORIES)}")
+        raise ValidationFailed(tr("category must be one of {options}", options=sorted(CATEGORIES)))
     if origin == "independent" and recommendation_id:
-        raise ValidationFailed("An independent decision cannot reference a recommendation")
+        raise ValidationFailed(tr("An independent decision cannot reference a recommendation"))
     if origin != "independent" and not recommendation_id:
-        raise ValidationFailed(f"origin '{origin}' requires recommendation_id")
+        raise ValidationFailed(tr("origin '{origin}' requires recommendation_id", origin=origin))
     if recommendation_id:
         get_owned(session, Recommendation, save_id, recommendation_id)
     for pid in related_player_ids or []:
@@ -153,7 +154,7 @@ def add_entry(
     if supersedes_id:
         old = get_owned(session, DecisionEntry, save_id, supersedes_id)
         if old.decision_id != decision.id or old.stage != stage:
-            raise ValidationFailed("A correction must supersede an entry of the same decision and stage")
+            raise ValidationFailed(tr("A correction must supersede an entry of the same decision and stage"))
     entry = DecisionEntry(
         save_id=save_id, decision_id=decision.id, stage=stage, content=clean, author=author,
         supersedes_id=supersedes_id, methodology_version=methodology_version, game_date=game_date,

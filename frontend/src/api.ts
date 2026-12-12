@@ -1,4 +1,5 @@
 // Thin client for the documented backend API (see docs/architecture/api.md).
+import { getLang } from "./i18n";
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public details?: unknown) {
@@ -7,9 +8,11 @@ export class ApiError extends Error {
 }
 
 async function request<T>(method: string, path: string, body?: unknown, form?: FormData): Promise<T> {
+  const headers: Record<string, string> = { "X-Language": getLang() };
+  if (!form && body !== undefined) headers["Content-Type"] = "application/json";
   const res = await fetch(`/api${path}`, {
     method,
-    headers: form ? undefined : body !== undefined ? { "Content-Type": "application/json" } : undefined,
+    headers,
     body: form ?? (body !== undefined ? JSON.stringify(body) : undefined),
   });
   const text = await res.text();

@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from save_assistant.analytics.bounds import against_max
 from save_assistant.core.config import AnalyticsDefaults
 from save_assistant.core.errors import ValidationFailed
+from save_assistant.core.i18n import tr
 from save_assistant.intelligence import snapshots as S
 from save_assistant.intelligence.squad import performance_table
 
@@ -44,17 +45,17 @@ def candidates(
         reasons = []
         notes = []
         if max_age is not None and (d.get("age") is None or d["age"] > max_age):
-            reasons.append("age above limit or unknown")
-        for fld, limit, label in (("wage", max_wage, "wage"), ("market_value", max_value, "value")):
+            reasons.append(tr("age above limit or unknown"))
+        for fld, limit, label in (("wage", max_wage, tr("wage")), ("market_value", max_value, tr("value"))):
             if limit is None:
                 continue
             verdict = against_max(d.get(fld), limit)
             if verdict in ("above", "unknown"):
-                reasons.append(f"{label} above limit or unknown")
+                reasons.append(tr("{label} above limit or unknown", label=label))
             elif verdict == "crosses":
-                notes.append(f"{label} range crosses the limit")
+                notes.append(tr("{label} range crosses the limit", label=label))
         if competition and d.get("competition") != competition:
-            reasons.append("different competition")
+            reasons.append(tr("different competition"))
         if reasons:
             excluded.append({"name": r["name"], "reasons": reasons})
             continue
@@ -82,7 +83,7 @@ def candidates(
                                     "above_squad_best": b["best"] is not None and v > b["best"]}
     if sort_by:
         if sort_by not in table["metrics"]:
-            raise ValidationFailed(f"sort_by must be one of {table['metrics']}")
+            raise ValidationFailed(tr("sort_by must be one of {options}", options=table["metrics"]))
         kept.sort(key=lambda r: (r["metrics"][sort_by]["value"] is None, -(r["metrics"][sort_by]["value"] or 0)))
     else:
         kept.sort(key=lambda r: r["name"])
@@ -94,8 +95,7 @@ def candidates(
         "candidates_total": len(kept),
         "excluded": excluded,
         "caveats": table["caveats"] + [
-            "Candidates come only from scouting imports. Use competition context before "
-            "treating production in another league as equivalent.",
+            tr("Candidates come only from scouting imports. Use competition context before treating production in another league as equivalent."),
         ],
         "methodology": table["methodology"],
     }
