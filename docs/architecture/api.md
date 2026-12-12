@@ -64,3 +64,10 @@ ids that belong to another save (404).
 | GET | `/api/saves/{save_id}/conversations` | assistant |
 | GET | `/api/saves/{save_id}/conversations/{conv_id}` | assistant |
 | POST | `/api/saves/{save_id}/conversations/{conv_id}/messages` | assistant |
+
+## Automatic monitoring in responses
+
+`POST /imports/{batch_id}/apply`, `POST /identity-reviews/{id}/resolve` and
+`POST /documents/{squad_requirements|strategic_plan}/{name}` include a
+`monitor` field: the summary of the monitoring run they triggered, or `null`
+when automatic monitoring is disabled (or the import did not complete).

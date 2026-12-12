@@ -60,3 +60,22 @@ def run(session: Session, save_id: str, cfg: AnalyticsDefaults) -> dict:
         "refreshed": sum(1 for a in actions if a["action"] == "refreshed"),
         "unchanged": sum(1 for a in actions if a["action"] == "unchanged"),
     }
+
+
+# Document kinds whose content the monitor reads.
+MONITORED_DOCUMENT_KINDS = frozenset({"squad_requirements", "strategic_plan"})
+
+
+def run_after_change(session: Session, save_id: str, cfg: AnalyticsDefaults, enabled: bool,
+                     trigger: str) -> dict | None:
+    """Automatic monitoring after an event that can change findings.
+
+    Returns the run summary (with its trigger) or None when disabled. Uses the
+    same de-duplication as a manual run, so repeated runs never duplicate.
+    """
+    if not enabled:
+        return None
+    session.flush()
+    result = run(session, save_id, cfg)
+    return {"trigger": trigger, "created": result["created"], "refreshed": result["refreshed"],
+            "unchanged": result["unchanged"]}

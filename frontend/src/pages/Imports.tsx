@@ -103,11 +103,13 @@ function BatchDetail({ saveId, batchId, mappings, onChange, onMappingSaved }:
   const [gameDate, setGameDate] = useState("");
   const [draft, setDraft] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [monitorRun, setMonitorRun] = useState<{ created: number; refreshed: number; unchanged: number } | null>(null);
   const batch = b.data;
   const apply = async () => {
     try {
       setErr(null);
-      await api.post(`/saves/${saveId}/imports/${batchId}/apply`, { mapping_id: mappingId || null, game_date: gameDate || null });
+      const res = await api.post<any>(`/saves/${saveId}/imports/${batchId}/apply`, { mapping_id: mappingId || null, game_date: gameDate || null });
+      setMonitorRun(res.monitor ?? null);
       b.reload(); issues.reload(); onChange();
     } catch (e) { setErr(errorText(e)); }
   };
@@ -129,6 +131,12 @@ function BatchDetail({ saveId, batchId, mappings, onChange, onMappingSaved }:
           <div>Imported {r.imported} · Rejected {r.rejected} · Waiting for identity review {r.queued_for_review} · New players {r.new_players} · Matched {r.matched_players}</div>
           {r.unmapped_headers?.length > 0 && <div className="text-xs text-slate-600">Unmapped headers (kept in raw data): {r.unmapped_headers.join(", ")}</div>}
           {r.mapped_headers_absent?.length > 0 && <div className="text-xs text-amber-700">Mapped headers absent from file: {r.mapped_headers_absent.join(", ")}</div>}
+          {monitorRun && (
+            <div className="mt-1" data-testid="monitor-summary">
+              Monitoring ran automatically: {monitorRun.created} new · {monitorRun.refreshed} updated · {monitorRun.unchanged} unchanged priorities.{" "}
+              <a className="underline" href="#/priorities">Open priorities</a>
+            </div>
+          )}
         </div>
       ) : (
         <div className="mb-3 space-y-2">

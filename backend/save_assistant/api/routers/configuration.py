@@ -10,9 +10,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from save_assistant.api.deps import get_session
+from save_assistant.api.deps import get_session, get_settings
+from save_assistant.core.config import Settings
 from save_assistant.core.errors import ValidationFailed
-from save_assistant.memory import documents
+from save_assistant.memory import documents, monitor
 from save_assistant.memory.schemas import KINDS
 from save_assistant.persistence.models import CompetitionLevel, RoleProfile
 from save_assistant.persistence.repo import require_save, scoped
@@ -33,10 +34,15 @@ def _kind(kind: str) -> str:
 
 
 @router.post("/saves/{save_id}/documents/{kind}/{name}", status_code=201)
-def new_version(save_id: str, kind: str, name: str, body: DocIn, session: Session = Depends(get_session)):
+def new_version(save_id: str, kind: str, name: str, body: DocIn, session: Session = Depends(get_session),
+                settings: Settings = Depends(get_settings)):
     doc = documents.create_version(session, save_id, _kind(kind), body.body, name=name,
                                    change_reason=body.change_reason, game_date=body.game_date)
-    return documents.to_dict(doc)
+    out = documents.to_dict(doc)
+    if kind in monitor.MONITORED_DOCUMENT_KINDS:
+        out["monitor"] = monitor.run_after_change(session, save_id, settings.analytics, settings.auto_monitor,
+                                                  trigger=f"document:{kind}:v{doc.version}")
+    return out
 
 
 @router.get("/saves/{save_id}/documents/{kind}")

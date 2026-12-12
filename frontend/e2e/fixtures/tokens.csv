@@ -1,0 +1,4 @@
+h_id,h_label,h_pos,h_m,h_c,h_r,h_a,h_w,h_end,h_comp,h_age
+tok-1,label-1,"D (C), DM",200,2,0.5,10,2k,2030-03-01,comp-x,20
+tok-2,label-2,ST,150,4,0.5,10,1k,2030-06-30,comp-x,20
+tok-3,label-3,ST,-,1,,12,1k,2031-06-30,comp-x,21

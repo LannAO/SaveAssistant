@@ -1,18 +1,19 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { api } from "./api";
-import { ErrorBox } from "./components/ui";
-import Assistant from "./pages/Assistant";
-import Club from "./pages/Club";
-import Dashboard from "./pages/Dashboard";
-import Decisions from "./pages/Decisions";
-import Imports from "./pages/Imports";
-import Performance from "./pages/Performance";
-import PlayerPage from "./pages/Player";
-import Priorities from "./pages/Priorities";
-import Recruitment from "./pages/Recruitment";
+import { ErrorBox, Loading } from "./components/ui";
 import Saves from "./pages/Saves";
-import Squad from "./pages/Squad";
-import Tactics from "./pages/Tactics";
+
+const Assistant = lazy(() => import("./pages/Assistant"));
+const Club = lazy(() => import("./pages/Club"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Decisions = lazy(() => import("./pages/Decisions"));
+const Imports = lazy(() => import("./pages/Imports"));
+const Performance = lazy(() => import("./pages/Performance"));
+const PlayerPage = lazy(() => import("./pages/Player"));
+const Priorities = lazy(() => import("./pages/Priorities"));
+const Recruitment = lazy(() => import("./pages/Recruitment"));
+const Squad = lazy(() => import("./pages/Squad"));
+const Tactics = lazy(() => import("./pages/Tactics"));
 
 export type Save = { id: string; name: string; club_name: string | null };
 export type Nav = (page: string, arg?: string) => void;
@@ -80,7 +81,7 @@ export default function App() {
           <button className="btn-ghost mt-4 w-full" onClick={() => choose(null)}>Switch save</button>
           <p className="mt-4 text-xs text-slate-400">Save Assistant advises. You decide and act in the game.</p>
         </aside>
-        <main className="min-w-0 flex-1 p-6"><ErrorBox error={error} />{body}</main>
+        <main className="min-w-0 flex-1 p-6"><ErrorBox error={error} /><Suspense fallback={<Loading loading />}>{body}</Suspense></main>
       </div>
     </Shell>
   );

@@ -43,6 +43,8 @@ class Settings:
     ai_max_tool_rounds: int = 8
     ai_refusal_fallbacks: bool = True
     cors_origins: tuple[str, ...] = ("http://localhost:5173",)
+    # Re-run deterministic monitoring after data or configuration changes.
+    auto_monitor: bool = True
     analytics: AnalyticsDefaults = field(default_factory=AnalyticsDefaults)
 
     @classmethod
@@ -57,4 +59,5 @@ class Settings:
             ai_max_tool_rounds=int(_env("SAVE_ASSISTANT_AI_MAX_TOOL_ROUNDS", "8")),
             ai_refusal_fallbacks=_env("SAVE_ASSISTANT_AI_REFUSAL_FALLBACKS", "1") != "0",
             cors_origins=tuple(o.strip() for o in origins.split(",") if o.strip()),
+            auto_monitor=_env("SAVE_ASSISTANT_AUTO_MONITOR", "1") != "0",
         )

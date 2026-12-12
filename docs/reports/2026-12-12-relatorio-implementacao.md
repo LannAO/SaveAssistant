@@ -88,3 +88,17 @@ prioridade do tipo `data_quality`.
 ## 7. Como executar
 Veja o `README.md` na raiz: `pip install -e "backend[anthropic,dev]"`, depois o
 build do frontend e por fim `python -m save_assistant.cli serve`.
+
+## 8. Adendo — segunda rodada (mesmo dia)
+Itens que puderam ser feitos sem os CSVs reais:
+
+| Item | O que mudou | Verificação |
+|---|---|---|
+| Monitoramento automático | Roda sozinho após importar, após resolver uma revisão de identidade e após salvar uma nova versão dos requisitos do elenco ou do plano estratégico. A resposta inclui um resumo (novas, atualizadas, sem mudança). A tela de Importações mostra esse resumo. Pode ser desligado com `SAVE_ASSISTANT_AUTO_MONITOR=0`. | 2 novos testes de API (incluindo o desligamento) e o e2e |
+| Divisão do frontend | Cada página é carregada sob demanda. O pacote inicial caiu de cerca de 680 kB (um único arquivo) para 230 kB; a biblioteca de gráficos só carrega na página Elenco. O aviso de tamanho desapareceu. | build + vitest |
+| Testes ponta a ponta automáticos | `npm run e2e` (Playwright) sobe o backend real com um banco temporário e percorre todas as páginas: importação, resumo do monitoramento, prioridades de contrato, jogador e recusa de HTML. Falha se houver erro no navegador. | 2 testes passando |
+| Integração contínua | `.github/workflows/ci.yml` roda ruff, pytest, vitest e o e2e a cada push e pull request. | Ver o resultado no GitHub |
+
+Por que não há monitoramento por relógio: as conclusões só mudam quando os
+dados ou a configuração mudam, e esses eventos agora disparam o monitoramento.
+Um agendador só repetiria a mesma análise.

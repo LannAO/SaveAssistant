@@ -43,12 +43,14 @@ Set `SAVE_ASSISTANT_AI_PROVIDER=anthropic` and authenticate with
 `ant auth login` (or set `ANTHROPIC_API_KEY`). Without it, every other feature
 works and the assistant page reports that it is not configured. Other settings:
 `SAVE_ASSISTANT_DATABASE_URL`, `SAVE_ASSISTANT_AI_MODEL`,
-`SAVE_ASSISTANT_AI_EFFORT`, `SAVE_ASSISTANT_CORS_ORIGINS`
+`SAVE_ASSISTANT_AI_EFFORT`, `SAVE_ASSISTANT_CORS_ORIGINS`,
+`SAVE_ASSISTANT_AUTO_MONITOR` (`0` disables automatic monitoring)
 (see `backend/save_assistant/core/config.py`).
 
 ## Tests
 
-See `docs/testing.md`. Real exports placed in `backend/tests/fixtures/real/`
+See `docs/testing.md`. In short: `pytest` in `backend/`, `npm test` and
+`npm run e2e` in `frontend/`; CI runs all of them. Real exports placed in `backend/tests/fixtures/real/`
 (with a `.mapping.json` beside each) are exercised automatically.
 
 ## Documentation

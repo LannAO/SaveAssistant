@@ -45,3 +45,11 @@ contract dates before the export date, depth shortages against user
 requirements, plan contradictions) into priorities keyed by `dedupe_key`.
 Identical evidence is not re-raised; changed evidence refreshes the item
 (with an event); a dismissed item is not recreated unless the evidence changes.
+
+Monitoring also runs **automatically** after every event that can change its
+findings: a successful import, a resolved identity review, and a new version
+of `squad_requirements` or `strategic_plan`. Those responses carry a `monitor`
+summary (`trigger`, `created`, `refreshed`, `unchanged`). Because of
+de-duplication, automatic and manual runs never create duplicates. Disable with
+`SAVE_ASSISTANT_AUTO_MONITOR=0`. There is no clock-based schedule: findings
+only change when data or configuration change.

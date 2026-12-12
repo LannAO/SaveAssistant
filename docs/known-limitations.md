@@ -21,10 +21,10 @@
 ## Not implemented yet
 - HTML / text exports (detected and rejected with a message).
 - Tactics import from game files (tactics are entered manually).
-- Scheduled monitoring (runs on demand) and notifications.
+- Notifications outside the app. (Monitoring runs automatically after imports
+  and plan/requirement changes; there is no clock-based schedule.)
 - Match-level data and per-competition splits beyond the `competition` column.
 - Multi-user, authentication, PostgreSQL deployment (SQLAlchemy keeps it feasible).
-- Frontend end-to-end tests in CI; frontend code-splitting (bundle > 500 kB).
 - Runtime AI has been tested only with the scripted provider and a fake client;
   no live call to the Anthropic API was made from this environment.
 

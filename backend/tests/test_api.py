@@ -55,3 +55,39 @@ def test_chat_endpoint_with_injected_provider(db_url):
         assert r.status_code == 200 and r.json()["answer"] == "ok"
         msgs = client.get(f"/api/saves/{save['id']}/conversations/{conv['id']}").json()["messages"]
         assert len(msgs) == 2
+
+
+def _setup_expiring(client):
+    save = client.post("/api/saves", json={"name": "s"}).json()
+    client.post("/api/mappings", json=UID_MAPPING)
+    up = _upload(client, save["id"], table([row(1, end="2030-01-20"), row(2, end="2030-01-25")]),
+                 game_date="2030-01-01")
+    return save["id"], up.json()["id"]
+
+
+def test_monitoring_runs_automatically_after_import_and_documents(client):
+    sid, bid = _setup_expiring(client)
+    applied = client.post(f"/api/saves/{sid}/imports/{bid}/apply", json={}).json()
+    assert applied["monitor"]["trigger"] == f"import:{bid}"
+    assert applied["monitor"]["created"] == 2
+    keys = {p["dedupe_key"] for p in client.get(f"/api/saves/{sid}/priorities").json()}
+    assert {"contract:" in k for k in keys} == {True}
+    doc = client.post(f"/api/saves/{sid}/documents/squad_requirements/default",
+                      json={"body": {"groups": {}}}).json()
+    assert doc["monitor"]["created"] == 0 and doc["monitor"]["unchanged"] == 2
+    other = client.post(f"/api/saves/{sid}/documents/sporting_identity/default", json={"body": {}}).json()
+    assert "monitor" not in other
+
+
+def test_automatic_monitoring_can_be_disabled(db_url):
+    from fastapi.testclient import TestClient
+
+    from save_assistant.api.app import create_app
+    from save_assistant.core.config import Settings
+    from tests.conftest import TEST_ANALYTICS
+
+    with TestClient(create_app(Settings(database_url=db_url, analytics=TEST_ANALYTICS, auto_monitor=False))) as c:
+        sid, bid = _setup_expiring(c)
+        applied = c.post(f"/api/saves/{sid}/imports/{bid}/apply", json={}).json()
+        assert applied["monitor"] is None
+        assert c.get(f"/api/saves/{sid}/priorities").json() == []

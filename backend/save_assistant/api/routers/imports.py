@@ -10,6 +10,7 @@ from save_assistant.api.deps import get_session, get_settings
 from save_assistant.core.config import Settings
 from save_assistant.core.errors import ValidationFailed
 from save_assistant.ingestion import service
+from save_assistant.memory import monitor
 from save_assistant.persistence.models import IdentityReview, ImportBatch
 from save_assistant.persistence.repo import get_owned, require_save, scoped
 
@@ -77,9 +78,14 @@ class ApplyIn(BaseModel):
 
 
 @router.post("/saves/{save_id}/imports/{batch_id}/apply")
-def apply_import(save_id: str, batch_id: str, body: ApplyIn, session: Session = Depends(get_session)):
+def apply_import(save_id: str, batch_id: str, body: ApplyIn, session: Session = Depends(get_session),
+                 settings: Settings = Depends(get_settings)):
     b = service.apply(session, save_id, batch_id, mapping_id=body.mapping_id, game_date=body.game_date)
-    return _batch(b)
+    out = _batch(b)
+    out["monitor"] = monitor.run_after_change(
+        session, save_id, settings.analytics, settings.auto_monitor and b.status == "imported",
+        trigger=f"import:{b.id}")
+    return out
 
 
 # ------------------------------------------------------------------ mappings
@@ -121,8 +127,12 @@ class ResolveIn(BaseModel):
 
 
 @router.post("/saves/{save_id}/identity-reviews/{review_id}/resolve")
-def resolve_review(save_id: str, review_id: str, body: ResolveIn, session: Session = Depends(get_session)):
+def resolve_review(save_id: str, review_id: str, body: ResolveIn, session: Session = Depends(get_session),
+                   settings: Settings = Depends(get_settings)):
     if body.player_id is None and not body.create_new:
         raise ValidationFailed("Give player_id or create_new=true")
     r = service.resolve_review(session, save_id, review_id, player_id=body.player_id, create_new=body.create_new)
-    return {"id": r.id, "status": r.status, "resolution": r.resolution, "player_id": r.resolved_player_id}
+    summary = monitor.run_after_change(session, save_id, settings.analytics, settings.auto_monitor,
+                                       trigger=f"identity_review:{r.id}")
+    return {"id": r.id, "status": r.status, "resolution": r.resolution, "player_id": r.resolved_player_id,
+            "monitor": summary}
