@@ -2,11 +2,12 @@
 
 Run from the repository root after `npm run build` in frontend/:
 
-    pip install -e "backend[anthropic]" pyinstaller
+    pip install "./backend[anthropic,desktop]" pyinstaller
     python packaging/build_desktop.py
 
-Produces dist/SaveAssistant(.exe): one file holding Python, the backend,
-the migrations and the built interface. It must be built on the platform it
+Produces a windowed application (no console) holding Python, the backend,
+the migrations and the built interface: dist/SaveAssistant.exe on Windows
+(one file), dist/SaveAssistant.app on macOS. It must be built on the platform it
 is for (Windows on Windows, macOS on macOS); the GitHub workflow
 .github/workflows/desktop.yml does that.
 """
@@ -31,12 +32,20 @@ def main() -> None:
     dist = ROOT / "frontend" / "dist"
     if not (dist / "index.html").exists():
         sys.exit("frontend/dist is missing: run `npm run build` in frontend/ first")
+    if sys.platform == "darwin":
+        layout = ["--onedir", "--osx-bundle-identifier=io.github.lannao.saveassistant",
+                  "--hidden-import=webview.platforms.cocoa"]
+    elif sys.platform == "win32":
+        layout = ["--onefile", "--hidden-import=webview.platforms.edgechromium",
+                  "--hidden-import=webview.platforms.winforms", "--hidden-import=clr"]
+    else:
+        layout = ["--onefile"]
     PyInstaller.__main__.run([
         str(ROOT / "packaging" / "launcher.py"),
         "--name=SaveAssistant",
-        "--onefile",
-        "--console",
+        "--windowed",
         "--noconfirm",
+        *layout,
         f"--distpath={ROOT / 'dist'}",
         f"--workpath={ROOT / 'build' / 'pyinstaller'}",
         f"--specpath={ROOT / 'build'}",
@@ -49,6 +58,7 @@ def main() -> None:
         "--collect-submodules=alembic",
         "--collect-data=alembic",
         "--hidden-import=anthropic",
+        "--collect-data=webview",
         "--exclude-module=pytest",
     ])
 

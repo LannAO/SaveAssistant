@@ -188,3 +188,23 @@ elenco, desempenho e contratos.
   com o botão direito, escolha "Abrir" e confirme.
 - **Testado aqui:** a versão para Linux foi montada e iniciada com uma pasta de
   dados vazia; importou o CSV real (171 linhas) e respondeu em português.
+
+## 12. Adendo — aplicativo com janela própria
+
+- **Antes:** o executável abria o navegador num endereço `127.0.0.1` e deixava uma
+  janela preta aberta.
+- **Agora:** o Save Assistant abre como um aplicativo, numa janela própria, usando
+  o motor de páginas do sistema (WebView2 no Windows, WebKit no Mac). Não abre
+  navegador nem janela preta. Fechar a janela encerra o programa.
+- **Canal privado:** a interface ainda conversa com o motor por um canal local,
+  mas cada abertura gera uma chave que só a janela conhece. Sem ela, o motor
+  recusa tudo, então outros programas e páginas abertas no navegador não
+  conseguem usá-lo.
+- **Acesso ao computador:** a janela já oferece à interface funções nativas
+  (`window.pywebview.api`). A primeira é a janela de escolha de pasta do sistema.
+  É por aí que vai entrar o acesso às pastas do usuário nas próximas
+  implementações. O menu lateral mostra onde os dados ficam guardados.
+- **Testes:** no GitHub, cada versão abre a janela de verdade no Windows e no
+  Mac, espera a interface aparecer, confere a ponte com as funções nativas e
+  fecha. Aqui, o mesmo teste rodou no Linux com um monitor virtual. Os testes
+  automáticos também cobrem a recusa sem a chave e a liberação com ela.

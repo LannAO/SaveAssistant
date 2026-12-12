@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from save_assistant.api.desktop_token import DesktopTokenMiddleware
 from save_assistant.api.routers import (
     assistant,
     configuration,
@@ -56,6 +57,9 @@ def create_app(settings: Settings | None = None, *, provider=None) -> FastAPI:
         CORSMiddleware, allow_origins=list(settings.cors_origins), allow_methods=["*"],
         allow_headers=["*"],
     )
+    desktop_token = os.environ.get("SAVE_ASSISTANT_DESKTOP_TOKEN")
+    if desktop_token:  # added last, so it runs before everything else
+        app.add_middleware(DesktopTokenMiddleware, token=desktop_token)
 
     @app.exception_handler(SaveAssistantError)
     async def _domain_error(_: Request, exc: SaveAssistantError):

@@ -13,17 +13,30 @@ and tested. **No real FM27 export has been processed yet.** The first real
 
 ## Desktop version (no installation)
 
-Download the file for your system from the repository's **Releases** page,
-release "desktop-latest": `SaveAssistant-Windows.exe`, or
-`SaveAssistant-macOS.zip` (unzip it, then open `SaveAssistant`). Double-click
-it: a window shows the address and the interface opens in the browser. Close
-that window to stop. Your data is kept in `%LOCALAPPDATA%\SaveAssistant`
-(Windows) or `~/Library/Application Support/SaveAssistant` (macOS), so a newer
-download keeps it. The files are not code-signed. Windows may show "Windows
-protected your PC": click "More info", then "Run anyway". On macOS, right-click
-the file, choose "Open", then confirm. The workflow
-`.github/workflows/desktop.yml` builds them on every push to main
-(`packaging/build_desktop.py`, PyInstaller).
+Save Assistant runs as a desktop application with its own window: no browser,
+no console window. Download the file for your system from the repository's
+**Releases** page, release "desktop-latest": `SaveAssistant-Windows.exe`, or
+`SaveAssistant-macOS.zip` (unzip it, then open the Save Assistant app).
+
+- Your data is kept in `%LOCALAPPDATA%\SaveAssistant` (Windows) or
+  `~/Library/Application Support/SaveAssistant` (macOS), so a newer download
+  keeps it. The sidebar shows the folder.
+- The files are not code-signed. Windows may show "Windows protected your PC":
+  click "More info", then "Run anyway". On macOS, right-click the app, choose
+  "Open", then confirm.
+- Windows uses the Edge WebView2 runtime, which Windows 10 and 11 already have.
+
+How it works: `save_assistant.desktop` starts the server on a loopback port
+and shows the interface in a native window (pywebview). Each launch generates
+a secret that only the window knows; without it the server refuses every
+request (`api/desktop_token.py`), so other programs and browser pages cannot
+use it. The window exposes native functions to the interface
+(`window.pywebview.api`, see `Bridge` in `desktop.py` and
+`frontend/src/desktop.ts`), starting with a folder picker; this is where access
+to the user's folders will be added. `.github/workflows/desktop.yml` builds
+the applications with PyInstaller (`packaging/build_desktop.py`) on every
+push, opens the real window on Windows and macOS to check it, and publishes
+them on main.
 
 ## Run it
 

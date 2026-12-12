@@ -219,6 +219,7 @@ export const PT: Record<string, string> = {
   "Why? (optional — never required)": "Por quê? (opcional — nunca obrigatório)",
   "Your own ordinal ranking (1 = highest). Save Assistant has no league-strength data; without these, transferability is reported as not assessed. Use the competition names exactly as they appear in your exports.": "Sua própria ordem (1 = mais alta). O Save Assistant não tem dados de força das ligas; sem isto, a transferibilidade aparece como não avaliada. Use os nomes das competições exatamente como aparecem nas suas exportações.",
   "Your saves": "Seus saves",
+  "Your data is kept in {folder}": "Seus dados ficam em {folder}",
   "age": "idade",
   "choose recommendation…": "escolha a recomendação…",
   "choose…": "escolha…",
