@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -45,7 +46,8 @@ def run_migrations(engine: Engine) -> None:
     from alembic import command
     from alembic.config import Config
 
-    backend_dir = Path(__file__).resolve().parents[2]
+    # The desktop build bundles alembic.ini and migrations/ elsewhere and points here.
+    backend_dir = Path(os.environ.get("SAVE_ASSISTANT_BACKEND_DIR") or Path(__file__).resolve().parents[2])
     cfg = Config(str(backend_dir / "alembic.ini"))
     cfg.set_main_option("script_location", str(backend_dir / "migrations"))
     with engine.begin() as connection:

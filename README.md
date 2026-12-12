@@ -11,6 +11,20 @@ and tested. **No real FM27 export has been processed yet.** The first real
 `.csv` needs a mapping (see `docs/data/csv-import.md`). Known limitations:
 `docs/known-limitations.md`.
 
+## Desktop version (no installation)
+
+Download the file for your system from the repository's **Releases** page,
+release "desktop-latest": `SaveAssistant-Windows.exe`, or
+`SaveAssistant-macOS.zip` (unzip it, then open `SaveAssistant`). Double-click
+it: a window shows the address and the interface opens in the browser. Close
+that window to stop. Your data is kept in `%LOCALAPPDATA%\SaveAssistant`
+(Windows) or `~/Library/Application Support/SaveAssistant` (macOS), so a newer
+download keeps it. The files are not code-signed. Windows may show "Windows
+protected your PC": click "More info", then "Run anyway". On macOS, right-click
+the file, choose "Open", then confirm. The workflow
+`.github/workflows/desktop.yml` builds them on every push to main
+(`packaging/build_desktop.py`, PyInstaller).
+
 ## Run it
 
 Requires Python 3.12+ and Node 20+.
