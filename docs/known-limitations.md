@@ -1,12 +1,16 @@
 # Known limitations (2026-12-12)
 
 ## Blocked on real data
-- **No real FM27 export has been inspected.** No mapping ships with the product.
-  Parsers are generic and mapping-driven; real-file validation is pending.
-- The FM position-notation parser follows the long-standing FM convention but is
-  **unverified for FM27**; mappings must opt in.
-- Whether exports include a stable player ID is unknown; without it identity uses
-  name + another field and sends ambiguous rows to manual review.
+- **One real FM27 export has been inspected**: the Portuguese recruitment
+  database view (`docs/data/schemas/fm27-pt-recrutamento-base-de-dados.md`).
+  It has no statistics, attributes, contract dates, date of birth or player ID.
+  Squad, performance (per-90), contract and development analyses still have no
+  real export to run on.
+- That export's header line does not describe its columns; it is read by
+  position. The order of its two coach-opinion star columns is not confirmed.
+- The Portuguese position parser is verified on that export (171/171 rows); the
+  English one is still unverified for FM27.
+- Without ID or date of birth, identity in that view is name + nationality.
 - Money/number suffixes, date formats and missing-value tokens must be declared
   from the real files.
 

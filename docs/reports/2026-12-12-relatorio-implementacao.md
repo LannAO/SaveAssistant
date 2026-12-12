@@ -102,3 +102,46 @@ Itens que puderam ser feitos sem os CSVs reais:
 Por que não há monitoramento por relógio: as conclusões só mudam quando os
 dados ou a configuração mudam, e esses eventos agora disparam o monitoramento.
 Um agendador só repetiria a mesma análise.
+
+## 9. Adendo — primeiro CSV real (recrutamento, em português)
+Arquivo: `recrutamento_base_de_dados_de_jogadores_export_20261212_193507.csv`,
+171 jogadores. Detalhes completos em
+`docs/data/schemas/fm27-pt-recrutamento-base-de-dados.md`.
+
+**Achado principal:** a linha de cabeçalho não corresponde às colunas. A coluna
+"Salário" traz nomes, "Valor Estimado" traz a nação, "Jogador" traz o salário…
+O padrão é consistente em todas as colunas identificáveis: os 12 primeiros
+cabeçalhos estão em ordem inversa, e "Col13" (o nível de conhecimento) fica por
+último. Um mapeamento pelo nome teria gravado dados errados sem nenhum aviso.
+
+**O que mudou no sistema (de forma genérica, não só para este arquivo):**
+- Mapeamentos "por posição" (`header_mode: by_position`), que só são aceitos
+  para arquivos com exatamente aquela linha de cabeçalho. A tela de Importações
+  ganhou o botão "Draft by position".
+- O tipo `money_range` para faixas como "22M € - 26M €". Uma faixa nunca é
+  reduzida a um valor médio: os filtros dizem se ela fica toda dentro do
+  limite, se cruza o limite ou se fica acima dele.
+- Sufixos que diferenciam maiúscula de minúscula: aqui "M" = milhão e
+  "m" = mil (comprovado por faixas como "950m € - 10M €"). Um sufixo não
+  declarado vira aviso, em vez de alterar a magnitude em silêncio.
+- Leitor de posições em português (GR, D, DA, MD, M, MO, PL; lados D/E/C):
+  171 de 171 posições lidas.
+- O recrutamento passa a mostrar estado, nível de conhecimento e opiniões do
+  adjunto exatamente como vieram no export, sem pontuação.
+
+**Resultado:** 171 importados, 0 rejeitados, 0 problemas. Testes dedicados
+conferem valores do arquivo linha a linha, e o teste de ponta a ponta importa o
+arquivo real pela interface.
+
+**Preciso que você confirme:**
+1. A ordem das duas colunas de estrelas (opinião atual × potencial). Por
+   exemplo, veja no jogo se o Guzmán Rodríguez (Bragantino) aparece com 4 ou 5
+   estrelas no valor atual.
+2. O significado dos códigos de estado (Les, Obs, Prt, D, Des, Emp, Opç, For,
+   JL, Pro) e do número de 8 a 18 na coluna "Recomendação".
+3. Se esta vista permite incluir colunas de data de nascimento ou de ID único,
+   para identificar os jogadores com mais segurança entre importações.
+
+**O que ainda falta de dados reais:** exportações do próprio elenco, com
+minutos, estatísticas, atributos e contratos, para validar as análises de
+elenco, desempenho e contratos.

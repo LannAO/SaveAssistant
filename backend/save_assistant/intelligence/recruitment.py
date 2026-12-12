@@ -11,6 +11,7 @@ from statistics import median
 
 from sqlalchemy.orm import Session
 
+from save_assistant.analytics.bounds import against_max
 from save_assistant.core.config import AnalyticsDefaults
 from save_assistant.core.errors import ValidationFailed
 from save_assistant.intelligence import snapshots as S
@@ -41,19 +42,28 @@ def candidates(
     for r in cand_rows:
         d = latest[r["player_id"]].data
         reasons = []
+        notes = []
         if max_age is not None and (d.get("age") is None or d["age"] > max_age):
             reasons.append("age above limit or unknown")
-        if max_wage is not None and (d.get("wage") is None or d["wage"] > max_wage):
-            reasons.append("wage above limit or unknown")
-        if max_value is not None and (d.get("market_value") is None or d["market_value"] > max_value):
-            reasons.append("value above limit or unknown")
+        for fld, limit, label in (("wage", max_wage, "wage"), ("market_value", max_value, "value")):
+            if limit is None:
+                continue
+            verdict = against_max(d.get(fld), limit)
+            if verdict in ("above", "unknown"):
+                reasons.append(f"{label} above limit or unknown")
+            elif verdict == "crosses":
+                notes.append(f"{label} range crosses the limit")
         if competition and d.get("competition") != competition:
             reasons.append("different competition")
         if reasons:
             excluded.append({"name": r["name"], "reasons": reasons})
             continue
         r = dict(r, age=d.get("age"), wage=d.get("wage"), market_value=d.get("market_value"),
-                 contract_expiry=d.get("contract_expiry"))
+                 contract_expiry=d.get("contract_expiry"), status=d.get("status"),
+                 nationality=d.get("nationality"), filter_notes=notes,
+                 # Informational export columns (e.g. scouting knowledge, staff
+                 # opinions), passed through exactly as imported; never scored.
+                 info={k: v for k, v in d.items() if k.startswith("info.")})
         kept.append(r)
     baseline = {}
     for f in table["metrics"]:

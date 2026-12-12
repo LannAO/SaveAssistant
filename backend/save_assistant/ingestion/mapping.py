@@ -12,19 +12,27 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from save_assistant.core.fields import STAT_KINDS, is_valid_field
 
 ValueType = Literal[
-    "text", "int", "float", "percent", "money", "date", "int_range", "position_list", "bool"
+    "text", "int", "float", "percent", "money", "money_range", "date", "int_range",
+    "position_list", "bool",
 ]
 
 
 class ColumnSpec(BaseModel):
+    # by_name mappings: the header text in the file. by_position mappings: a
+    # descriptive label for the column at ``position`` (the file's header is
+    # not trusted, see MappingDefinition.header_mode).
     header: str
+    position: int | None = Field(None, ge=0)
     field: str
     type: ValueType
     stat_kind: str | None = None
     # money: unit description for documentation ("per week", "EUR") — not converted
     unit: str | None = None
     # money / numbers: multipliers for suffixes seen in the real file, e.g. {"K": 1000}
+    # Case-sensitive: in some FM languages "M" and "m" mean different magnitudes.
     suffix_multipliers: dict[str, float] = Field(default_factory=dict)
+    # money: literal tokens removed before parsing (currency symbols, "per week" markers)
+    strip_tokens: list[str] = Field(default_factory=list)
     # bool: tokens that mean true / false
     true_tokens: list[str] = Field(default_factory=list)
     false_tokens: list[str] = Field(default_factory=list)
@@ -81,13 +89,31 @@ class MappingDefinition(BaseModel):
     missing_tokens: list[str] = Field(default_factory=lambda: [""])
     decimal_separator: Literal[".", ","] = "."
     thousands_separator: Literal[",", ".", " ", ""] = ""
-    position_parser: Literal["raw", "fm_notation"] = "raw"
+    position_parser: Literal["raw", "fm_notation", "fm_notation_pt"] = "raw"
+    # by_name: columns are found by header text. by_position: the header line
+    # of the export does not describe its columns (observed in a real FM27
+    # export); the file must have exactly ``file_header`` and columns are read
+    # by position.
+    header_mode: Literal["by_name", "by_position"] = "by_name"
+    file_header: list[str] | None = None
 
     @model_validator(mode="after")
     def _consistency(self) -> MappingDefinition:
         headers = [c.header for c in self.columns]
         if len(set(headers)) != len(headers):
             raise ValueError("Each header may be mapped only once")
+        if self.header_mode == "by_position":
+            if not self.file_header:
+                raise ValueError("by_position mappings must give file_header (the exact header line)")
+            positions = [c.position for c in self.columns]
+            if any(p is None for p in positions):
+                raise ValueError("by_position mappings must give a position for every column")
+            if len(set(positions)) != len(positions):
+                raise ValueError("Each position may be mapped only once")
+            if max(positions) >= len(self.file_header):
+                raise ValueError("A column position is beyond the file_header length")
+        elif any(c.position is not None for c in self.columns) or self.file_header:
+            raise ValueError("position and file_header are only used with header_mode 'by_position'")
         fields = [c.field for c in self.columns]
         if len(set(fields)) != len(fields):
             raise ValueError("Each canonical field may be mapped only once")
@@ -105,4 +131,21 @@ class MappingDefinition(BaseModel):
         return [c.header for c in self.columns if c.required or c.field in self.identity.fields]
 
     def matches(self, header: list[str]) -> bool:
+        if self.header_mode == "by_position":
+            return list(header) == list(self.file_header or [])
         return set(self.required_headers).issubset(header)
+
+    def column_index(self, header: list[str]) -> dict[str, int]:
+        """Column label -> index in a row of a file this mapping matches."""
+        if self.header_mode == "by_position":
+            return {c.header: c.position for c in self.columns}  # type: ignore[misc]
+        index = {h: i for i, h in enumerate(header)}
+        return {c.header: index[c.header] for c in self.columns if c.header in index}
+
+    def raw_keys(self, header: list[str]) -> list[str]:
+        """Keys used to store the raw row. With by_position the file's header
+        text is kept but prefixed with the position, because it does not
+        describe the cell under it."""
+        if self.header_mode == "by_position":
+            return [f"[{i}] {h}" for i, h in enumerate(header)]
+        return list(header)

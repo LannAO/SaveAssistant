@@ -21,6 +21,19 @@ function draftMapping(header: string[], filename: string) {
   };
 }
 
+/** Positional draft: for exports whose header line does not describe the
+ *  columns (seen in a real FM27 export). Columns are read by position; the
+ *  exact header line is kept only to recognise the file. */
+function draftPositional(header: string[], filename: string) {
+  const d = draftMapping(header, filename);
+  return {
+    ...d,
+    header_mode: "by_position",
+    file_header: header,
+    columns: header.map((h, i) => ({ position: i, header: `column ${i}`, field: `info.col_${i}`, type: "text" })),
+  };
+}
+
 export default function Imports({ saveId }: { saveId: string; nav: Nav }) {
   const list = useLoad(() => api.get<any[]>(`/saves/${saveId}/imports`), [saveId]);
   const mappings = useLoad(() => api.get<any[]>("/mappings"), []);
@@ -148,10 +161,12 @@ function BatchDetail({ saveId, batchId, mappings, onChange, onMappingSaved }:
             {!batch.game_date && <label>In-game date <input type="date" className="input" value={gameDate} onChange={(e) => setGameDate(e.target.value)} /></label>}
             <button className="btn" onClick={apply}>Apply mapping & import</button>
             <button className="btn-ghost" onClick={() => setDraft(JSON.stringify(draftMapping(batch.header, batch.filename), null, 2))}>Draft mapping from this file</button>
+            <button className="btn-ghost" title="Use when the column profile shows that headers do not describe the values under them"
+              onClick={() => setDraft(JSON.stringify(draftPositional(batch.header, batch.filename), null, 2))}>Draft by position</button>
           </div>
           {draft !== null && (
             <div>
-              <p className="text-xs text-slate-600">Assign each column a canonical field (name, source_uid, date_of_birth, club, competition, positions, wage, contract_expiry, market_value, attr.*, stat.* with stat_kind) and a type, based on the profile below.</p>
+              <p className="text-xs text-slate-600">Assign each column a canonical field (name, source_uid, date_of_birth, club, competition, positions, wage, contract_expiry, market_value, status, attr.*, stat.* with stat_kind, info.*) and a type (text, int, float, percent, money, money_range, date, int_range, position_list, bool), based on the profile below. Check the samples: if a header does not describe its values, use "Draft by position".</p>
               <JsonEditor value={draft} onChange={setDraft} rows={18} />
               <button className="btn mt-2" onClick={saveDraft}>Save mapping</button>
             </div>
