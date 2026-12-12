@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { api } from "./api";
 import { ErrorBox, Loading } from "./components/ui";
+import { desktopInfo, type DesktopInfo } from "./desktop";
 import { LANGS, getLang, setLang, t, type Lang } from "./i18n";
 import Saves from "./pages/Saves";
 
@@ -82,6 +83,7 @@ export default function App() {
           <button className="btn-ghost mt-4 w-full" onClick={() => choose(null)}>{t("Switch save")}</button>
           <p className="mt-4 text-xs text-slate-400">{t("Save Assistant advises. You decide and act in the game.")}</p>
           <div className="mt-4"><LangSwitch /></div>
+          <DesktopNote />
         </aside>
         <main className="min-w-0 flex-1 p-6"><ErrorBox error={error} /><Suspense fallback={<Loading loading />}>{body}</Suspense></main>
       </div>
@@ -97,6 +99,14 @@ function LangSwitch() {
       </select>
     </label>
   );
+}
+
+/** In the desktop app, says where the data is kept on this computer. */
+function DesktopNote() {
+  const [info, setInfo] = useState<DesktopInfo | null>(null);
+  useEffect(() => { desktopInfo().then(setInfo).catch(() => setInfo(null)); }, []);
+  if (!info) return null;
+  return <p className="mt-3 break-all text-xs text-slate-400" data-testid="desktop-note">{t("Your data is kept in {folder}", { folder: info.data_folder })}</p>;
 }
 
 function Shell({ children }: { children: React.ReactNode }) {

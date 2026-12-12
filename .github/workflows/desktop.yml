@@ -32,12 +32,24 @@ jobs:
         run: npm ci
       - working-directory: frontend
         run: npm run build
-      - run: pip install "./backend[anthropic]" pyinstaller
+      - run: pip install "./backend[anthropic,desktop]" pyinstaller
       - run: python packaging/build_desktop.py
-      - name: Smoke test (starts the executable, checks API and interface)
-        shell: bash
+      - name: Smoke test (Windows) - server checks, then the real window
+        if: runner.os == 'Windows'
+        timeout-minutes: 5
+        shell: pwsh
         run: |
-          if [ "$RUNNER_OS" = "Windows" ]; then ./dist/SaveAssistant.exe --smoke; else ./dist/SaveAssistant --smoke; fi
+          foreach ($mode in "--smoke", "--smoke-window") {
+            $p = Start-Process -FilePath dist/SaveAssistant.exe -ArgumentList $mode -Wait -PassThru
+            Get-Content "$env:LOCALAPPDATA/SaveAssistant/save_assistant.log" -ErrorAction SilentlyContinue | Select-Object -Last 20
+            if ($p.ExitCode -ne 0) { throw "$mode failed with exit code $($p.ExitCode)" }
+          }
+      - name: Smoke test (macOS) - server checks, then the real window
+        if: runner.os == 'macOS'
+        timeout-minutes: 5
+        run: |
+          ./dist/SaveAssistant.app/Contents/MacOS/SaveAssistant --smoke
+          ./dist/SaveAssistant.app/Contents/MacOS/SaveAssistant --smoke-window
       - name: Package
         shell: bash
         run: |
@@ -45,7 +57,7 @@ jobs:
           if [ "$RUNNER_OS" = "Windows" ]; then
             cp dist/SaveAssistant.exe "out/${{ matrix.asset }}"
           else
-            (cd dist && zip -q "../out/${{ matrix.asset }}" SaveAssistant)
+            ditto -c -k --keepParent dist/SaveAssistant.app "out/${{ matrix.asset }}"
           fi
       - uses: actions/upload-artifact@v4
         with:
@@ -68,4 +80,4 @@ jobs:
           gh release create desktop-latest assets/* \
             --target "$GITHUB_SHA" --latest \
             --title "Save Assistant (versão para computador)" \
-            --notes "Baixe o arquivo do seu sistema e abra com dois cliques. Windows: SaveAssistant-Windows.exe. Mac: SaveAssistant-macOS.zip (descompacte e abra SaveAssistant). Gerado a partir do commit $GITHUB_SHA."
+            --notes "Baixe o arquivo do seu sistema e abra com dois cliques. Windows: SaveAssistant-Windows.exe. Mac: SaveAssistant-macOS.zip (descompacte e abra o aplicativo Save Assistant). Gerado a partir do commit $GITHUB_SHA."
