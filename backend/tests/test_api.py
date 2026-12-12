@@ -1,0 +1,57 @@
+from save_assistant.assistant.providers.base import ProviderResponse
+from save_assistant.assistant.providers.scripted import ScriptedProvider
+from tests.conftest import make_client
+from tests.tokens import UID_MAPPING, row, table
+
+
+def _upload(client, save_id, content, **form):
+    return client.post(f"/api/saves/{save_id}/imports", files={"file": ("t.csv", content, "text/csv")},
+                       data={"scope": "own_squad", **form})
+
+
+def test_end_to_end_flow(client):
+    assert client.get("/api/health").json()["assistant_configured"] is False
+    save = client.post("/api/saves", json={"name": "s"}).json()
+    m = client.post("/api/mappings", json=UID_MAPPING)
+    assert m.status_code == 201
+    up = _upload(client, save["id"], table([row(1), row(2, c="bad")]), game_date="2030-01-01")
+    assert up.status_code == 201 and up.json()["status"] == "profiled"
+    bid = up.json()["id"]
+    assert up.json()["report"]["candidate_mappings"][0]["name"] == "token-uid"
+    applied = client.post(f"/api/saves/{save['id']}/imports/{bid}/apply", json={})
+    assert applied.json()["report"]["imported"] == 2
+    issues = client.get(f"/api/saves/{save['id']}/imports/{bid}/issues").json()
+    assert issues[0]["code"] == "not_a_number"
+    squad = client.get(f"/api/saves/{save['id']}/squad").json()
+    assert squad["summary"]["count"] == 2
+    assert client.get(f"/api/saves/{save['id']}/performance", params={"group": "ST"}).status_code == 200
+    doc = client.post(f"/api/saves/{save['id']}/documents/strategic_plan/default", json={"body": {}})
+    assert doc.status_code == 201 and doc.json()["version"] == 1
+    dec = client.post(f"/api/saves/{save['id']}/decisions", json={
+        "title": "t", "category": "other", "origin": "independent", "human_decision": {"decision": "x"}})
+    assert dec.status_code == 201 and dec.json()["stages_completed"] == ["human_decision"]
+    assert client.post(f"/api/saves/{save['id']}/monitor/run").status_code == 200
+
+
+def test_errors_are_explicit(client):
+    r = client.get("/api/saves/nope")
+    assert r.status_code == 404 and r.json()["error"]["code"] == "not_found"
+    save = client.post("/api/saves", json={"name": "s"}).json()
+    r = _upload(client, save["id"], b"")
+    assert r.status_code == 422
+    r = _upload(client, save["id"], b"\x00\x00binary")
+    assert r.status_code == 415
+    conv = client.post(f"/api/saves/{save['id']}/conversations", json={}).json()
+    r = client.post(f"/api/saves/{save['id']}/conversations/{conv['id']}/messages", json={"text": "hi"})
+    assert r.status_code == 503 and r.json()["error"]["code"] == "assistant_unavailable"
+
+
+def test_chat_endpoint_with_injected_provider(db_url):
+    provider = ScriptedProvider([ProviderResponse([{"type": "text", "text": "ok"}], "end_turn")])
+    with make_client(db_url, provider) as client:
+        save = client.post("/api/saves", json={"name": "s"}).json()
+        conv = client.post(f"/api/saves/{save['id']}/conversations", json={}).json()
+        r = client.post(f"/api/saves/{save['id']}/conversations/{conv['id']}/messages", json={"text": "hi"})
+        assert r.status_code == 200 and r.json()["answer"] == "ok"
+        msgs = client.get(f"/api/saves/{save['id']}/conversations/{conv['id']}").json()["messages"]
+        assert len(msgs) == 2

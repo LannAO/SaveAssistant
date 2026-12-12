@@ -1,0 +1,53 @@
+"""Proactive monitoring: turns deterministic findings into priorities.
+
+Only evidence-backed findings; identical evidence is never re-raised, and a
+dismissed priority is not recreated unless its evidence changes.
+"""
+
+from __future__ import annotations
+
+from sqlalchemy.orm import Session
+
+from save_assistant.core.config import AnalyticsDefaults
+from save_assistant.intelligence import squad as SQ
+from save_assistant.memory import documents, priorities
+from save_assistant.memory.consistency import check_plan
+
+
+def run(session: Session, save_id: str, cfg: AnalyticsDefaults) -> dict:
+    actions = []
+    watch = SQ.contract_watch(session, save_id, cfg.contract_watch_days)
+    for p in watch["expiring"]:
+        sev = "high" if p["days_remaining"] <= cfg.contract_urgent_days else "medium"
+        pr, act = priorities.upsert_from_monitor(
+            session, save_id, dedupe_key=f"contract:{p['player_id']}",
+            title=f"Contract of {p['name']} ends {p['contract_expiry']}", category="contract",
+            severity=sev, evidence={"contract_watch": p, "window_days": cfg.contract_watch_days},
+            diagnosis=f"{p['days_remaining']} in-game days remain on the contract (as of {p['as_of']}).",
+        )
+        actions.append({"priority_id": pr.id, "action": act, "key": pr.dedupe_key})
+    req = documents.current(session, save_id, "squad_requirements")
+    depth = SQ.positional_depth(session, save_id, req.body if req else None)
+    for s in depth["shortages"]:
+        pr, act = priorities.upsert_from_monitor(
+            session, save_id, dedupe_key=f"depth:{s['group']}",
+            title=f"Squad depth below requirement in {s['group']}", category="squad_depth",
+            severity="medium", evidence={"shortage": s, "requirements_version": req.version},
+            diagnosis=f"{s['have']} player(s) listed for {s['group']}; your requirement is {s['required']}.",
+        )
+        actions.append({"priority_id": pr.id, "action": act, "key": pr.dedupe_key})
+    plan = check_plan(session, save_id, cfg)
+    for f in plan.get("findings", []):
+        key = f"plan:{f['type']}:{f.get('player_id') or f.get('objective_id')}"
+        pr, act = priorities.upsert_from_monitor(
+            session, save_id, dedupe_key=key, title=f"Plan check: {f['detail']}",
+            category="strategy", severity="high" if f["type"] in ("contradiction", "contract_risk") else "medium",
+            evidence={"finding": f, "plan_version": plan.get("plan_version")}, diagnosis=f["detail"],
+        )
+        actions.append({"priority_id": pr.id, "action": act, "key": pr.dedupe_key})
+    return {
+        "actions": actions,
+        "created": sum(1 for a in actions if a["action"] == "created"),
+        "refreshed": sum(1 for a in actions if a["action"] == "refreshed"),
+        "unchanged": sum(1 for a in actions if a["action"] == "unchanged"),
+    }
