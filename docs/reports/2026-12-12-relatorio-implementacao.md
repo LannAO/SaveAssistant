@@ -18,7 +18,7 @@ do FM27**. Esse é o próximo passo, e depende dos seus arquivos.
 | Módulo | O que faz |
 |---|---|
 | `core` | Configuração por variáveis de ambiente, banco, migrações automáticas, erros de domínio |
-| `persistence` | 22 tabelas (saves, importações, jogadores, snapshots, decisões, prioridades, conversas…) |
+| `persistence` | 20 tabelas (saves, importações, jogadores, snapshots, decisões, prioridades, conversas…) |
 | `ingestion` | Importação em duas etapas: 1) receber e perfilar qualquer CSV (detecção de codificação e delimitador, problemas de formato); 2) aplicar um *mapeamento* versionado escrito a partir do arquivo real |
 | `identity` | Identificação de jogadores por ID do jogo ou por chave composta; casos ambíguos vão para uma fila de revisão manual (nunca só pelo nome) |
 | `analytics` | Por 90 minutos, percentis, faixas de confiabilidade por minutos, confiança pelo fator mais fraco, aderência a perfis de função definidos por você, evolução entre snapshots |
