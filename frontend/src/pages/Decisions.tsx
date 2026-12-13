@@ -34,7 +34,7 @@ export default function Decisions({ saveId }: { saveId: string; nav: Nav }) {
   };
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold">{t("Decisions")}</h1>
+      <h1 className="page-title">{t("Decisions")}</h1>
       <Card title={t("Record a decision")}>
         <div className="grid gap-2 text-sm md:grid-cols-2">
           <input className="input" placeholder={t("Title")} value={form.title} onChange={set("title")} />
@@ -65,18 +65,18 @@ function DecisionItem({ saveId, d, reload }: { saveId: string; d: any; reload: (
   const [err, setErr] = useState<string | null>(null);
   const add = async () => { try { setErr(null); await api.post(`/saves/${saveId}/decisions/${d.id}/entries`, { stage, content: JSON.parse(text) }); reload(); } catch (e) { setErr(errorText(e)); } };
   return (
-    <details className="mb-2 rounded-md border border-slate-200 p-2">
-      <summary className="cursor-pointer text-sm"><b>{d.title}</b> <span className="text-xs text-slate-500">{tv(d.category)} · {tv(d.origin)}{d.is_retroactive ? ` · ${t("retroactive")}` : ""} · {d.decided_on ?? d.period_label ?? ""} · {t("stages:")} {d.stages_completed.map(tv).join(" → ")}</span></summary>
+    <details className="mb-2 rounded-md border border-line p-2">
+      <summary className="cursor-pointer text-sm"><b>{d.title}</b> <span className="text-[13px] text-muted">{tv(d.category)} · {tv(d.origin)}{d.is_retroactive ? ` · ${t("retroactive")}` : ""} · {d.decided_on ?? d.period_label ?? ""} · {t("stages:")} {d.stages_completed.map(tv).join(" → ")}</span></summary>
       <div className="mt-2 space-y-1 text-sm">
         {d.entries.map((e: any) => (
-          <div key={e.id} className={e.superseded ? "text-slate-400 line-through" : ""}>
-            <span className="font-medium">{tv(e.stage)}</span> <span className="text-xs text-slate-500">({tv(e.author)}, {e.created_at.slice(0, 10)})</span>: <code className="text-xs">{JSON.stringify(e.content)}</code>
+          <div key={e.id} className={e.superseded ? "text-faint line-through" : ""}>
+            <span className="font-medium">{tv(e.stage)}</span> <span className="text-[13px] text-muted">({tv(e.author)}, {e.created_at.slice(0, 10)})</span>: <code className="text-[13px]">{JSON.stringify(e.content)}</code>
           </div>))}
       </div>
       <div className="mt-2">
         <select className="input" value={stage} onChange={(e) => { setStage(e.target.value); setText(JSON.stringify(STAGE_TEMPLATES[e.target.value], null, 2)); }}>
           {Object.keys(STAGE_TEMPLATES).map((s) => <option key={s} value={s}>{tv(s)}</option>)}</select>
-        <p className="my-1 text-xs text-slate-500">{t("Outcome evaluation keeps decision quality (judged on what was known at the time) separate from outcome quality.")}</p>
+        <p className="my-1 text-[13px] text-muted">{t("Outcome evaluation keeps decision quality (judged on what was known at the time) separate from outcome quality.")}</p>
         <JsonEditor value={text} onChange={setText} rows={6} />
         <button className="btn mt-1" onClick={add}>{t("Add entry")}</button>
         <ErrorBox error={err} />

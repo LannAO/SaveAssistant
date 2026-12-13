@@ -18,7 +18,7 @@ export default function Recruitment({ saveId }: { saveId: string; nav: Nav }) {
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value });
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold">{t("Recruitment")}</h1>
+      <h1 className="page-title">{t("Recruitment")}</h1>
       <Card title={t("Need and constraints")}>
         <div className="flex flex-wrap gap-2 text-sm">
           <select className="input" value={f.group} onChange={set("group")}>{GROUPS.map((g) => <option key={g} value={g}>{groupLabel(g)}</option>)}</select>
@@ -31,27 +31,27 @@ export default function Recruitment({ saveId }: { saveId: string; nav: Nav }) {
           </select>
           <button className="btn" onClick={() => setQ(f)} data-testid="recruit-search">{t("Search")}</button>
         </div>
-        <p className="mt-2 text-xs text-slate-500">{t("No composite ranking: candidates are compared metric by metric with your current squad players in the same group.")}</p>
+        <p className="mt-2 text-[13px] text-muted">{t("No composite ranking: candidates are compared metric by metric with your current squad players in the same group.")}</p>
       </Card>
       <Loading loading={r.loading} /><ErrorBox error={r.error} />
       {r.data && (
         <Card title={t("{count} candidate(s)", { count: r.data.candidates_total })}>
           <Caveats items={r.data.caveats} />
-          <div className="mb-2 text-xs text-slate-600">{t("Squad baseline")}: {Object.entries(r.data.squad_baseline).map(([m, b]: any) => t("{metric}: median {median}, best {best} ({players})", { metric: m, median: b.median ?? "—", best: b.best ?? "—", players: b.squad_players })).join(" · ")}</div>
+          <div className="mb-2 text-[13px] text-muted">{t("Squad baseline")}: {Object.entries(r.data.squad_baseline).map(([m, b]: any) => t("{metric}: median {median}, best {best} ({players})", { metric: m, median: b.median ?? "—", best: b.best ?? "—", players: b.squad_players })).join(" · ")}</div>
           {r.data.candidates.length === 0 ? <Empty>{t("No scouted players match. Import scouting exports first.")}</Empty> :
             <MetricTable rows={r.data.candidates} metrics={Object.keys(r.data.squad_baseline)} extra={(c) => (
-              <div className="text-xs">
+              <div className="text-[13px]">
                 {t("age")} <V v={c.age} /> · {t("wage")} <V v={c.wage} /> · {t("value")} <V v={c.market_value} />
                 {c.status && <> · {t("status")} <V v={c.status} /></>}
-                {c.filter_notes?.length > 0 && <span className="text-amber-700"> · {c.filter_notes.join(", ")}</span>}
+                {c.filter_notes?.length > 0 && <span className="text-warn"> · {c.filter_notes.join(", ")}</span>}
                 {c.info && Object.keys(c.info).length > 0 && (
-                  <div className="text-slate-500">
+                  <div className="text-muted">
                     {Object.entries(c.info).filter(([, x]) => x !== null).map(([k, x]) => (
                       <span key={k} className="mr-2">{infoLabel(k)}: <V v={x} /></span>))}
                   </div>
                 )}
               </div>)} />}
-          {r.data.excluded.length > 0 && <details className="mt-2 text-xs"><summary>{t("Excluded ({count})", { count: r.data.excluded.length })}</summary>
+          {r.data.excluded.length > 0 && <details className="mt-2 text-[13px]"><summary>{t("Excluded ({count})", { count: r.data.excluded.length })}</summary>
             {r.data.excluded.map((e: any) => <div key={e.name}>{e.name}: {e.reasons.join(", ")}</div>)}</details>}
         </Card>
       )}
