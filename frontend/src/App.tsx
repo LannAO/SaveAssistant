@@ -54,7 +54,7 @@ export default function App() {
     setError(null);
   };
 
-  if (!save) return <Shell><div className="flex justify-end p-3"><LangSwitch /></div><Saves onSelect={choose} /></Shell>;
+  if (!save) return <Shell><Saves onSelect={choose} langSwitch={<LangSwitch />} brand={<Brand />} /></Shell>;
 
   const props = { saveId: save.id, nav };
   const body = {
@@ -68,33 +68,51 @@ export default function App() {
   return (
     <Shell>
       <div className="flex min-h-screen">
-        <aside className="w-56 shrink-0 border-r border-slate-200 bg-white p-3">
-          <div className="mb-1 text-xs uppercase tracking-wide text-slate-500">{t("Current save")}</div>
-          <div className="mb-3 font-semibold">{save.name}</div>
-          {save.club_name && <div className="-mt-3 mb-3 text-sm text-slate-500">{save.club_name}</div>}
-          <nav className="flex flex-col gap-0.5">
+        <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-line bg-surface px-4 py-5">
+          <Brand />
+          <div className="mt-6 rounded-[12px] border border-line px-3 py-3">
+            <div className="label">{t("Current save")}</div>
+            <div className="mt-0.5 truncate font-medium" title={save.name}>{save.name}</div>
+            {save.club_name && <div className="truncate text-sm text-muted">{save.club_name}</div>}
+          </div>
+          <nav className="mt-5 flex flex-col gap-0.5" aria-label={t("Pages")}>
             {PAGES().map(([k, label]) => (
-              <a key={k} href={`#/${k}`}
-                className={`rounded px-2 py-1 text-sm ${page === k ? "bg-slate-900 text-white" : "hover:bg-slate-100"}`}>
-                {label}
-              </a>
+              <a key={k} href={`#/${k}`} className="side-link" aria-current={page === k ? "page" : undefined}>{label}</a>
             ))}
           </nav>
-          <button className="btn-ghost mt-4 w-full" onClick={() => choose(null)}>{t("Switch save")}</button>
-          <p className="mt-4 text-xs text-slate-400">{t("Save Assistant advises. You decide and act in the game.")}</p>
-          <div className="mt-4"><LangSwitch /></div>
-          <DesktopNote />
+          <div className="mt-auto space-y-3 pt-6">
+            <button className="btn-ghost" onClick={() => choose(null)}>{t("Switch save")}</button>
+            <LangSwitch />
+            <p className="text-[13px] leading-snug text-faint">{t("Save Assistant advises. You decide and act in the game.")}</p>
+            <DesktopNote />
+          </div>
         </aside>
-        <main className="min-w-0 flex-1 p-6"><ErrorBox error={error} /><Suspense fallback={<Loading loading />}>{body}</Suspense></main>
+        <main className="min-w-0 flex-1">
+          <div className="mx-auto max-w-[1280px] px-10 py-9">
+            <ErrorBox error={error} />
+            <Suspense fallback={<Loading loading />}>
+              <div key={`${page}/${arg ?? ""}`} className="page-enter">{body}</div>
+            </Suspense>
+          </div>
+        </main>
       </div>
     </Shell>
   );
 }
 
+function Brand() {
+  return (
+    <div className="flex items-center gap-2.5 px-1">
+      <span className="mark" aria-hidden="true" />
+      <span className="text-[19px] font-medium tracking-[-0.03em]">Save Assistant</span>
+    </div>
+  );
+}
+
 function LangSwitch() {
   return (
-    <label className="text-xs text-slate-500">{t("Language")}{" "}
-      <select className="input py-0 text-xs" value={getLang()} onChange={(e) => setLang(e.target.value as Lang)} data-testid="lang">
+    <label className="flex items-center gap-2 text-[13px] font-medium text-muted">{t("Language")}
+      <select className="input h-8 text-[13px]" value={getLang()} onChange={(e) => setLang(e.target.value as Lang)} data-testid="lang">
         {LANGS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
       </select>
     </label>
@@ -106,7 +124,7 @@ function DesktopNote() {
   const [info, setInfo] = useState<DesktopInfo | null>(null);
   useEffect(() => { desktopInfo().then(setInfo).catch(() => setInfo(null)); }, []);
   if (!info) return null;
-  return <p className="mt-3 break-all text-xs text-slate-400" data-testid="desktop-note">{t("Your data is kept in {folder}", { folder: info.data_folder })}</p>;
+  return <p className="break-all text-[13px] leading-snug text-faint" data-testid="desktop-note">{t("Your data is kept in {folder}", { folder: info.data_folder })}</p>;
 }
 
 function Shell({ children }: { children: React.ReactNode }) {

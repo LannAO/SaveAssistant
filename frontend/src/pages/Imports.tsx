@@ -42,7 +42,7 @@ export default function Imports({ saveId }: { saveId: string; nav: Nav }) {
   const [selected, setSelected] = useState<string | null>(null);
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold">{t("Imports")}</h1>
+      <h1 className="page-title">{t("Imports")}</h1>
       <Upload saveId={saveId} onDone={(id) => { list.reload(); setSelected(id); }} />
       <Card title={t("Files")}>
         <Loading loading={list.loading} /><ErrorBox error={list.error} />
@@ -102,8 +102,8 @@ function Upload({ saveId, onDone }: { saveId: string; onDone: (id: string) => vo
         <input className="input" placeholder={t("Label (optional)")} value={label} onChange={(e) => setLabel(e.target.value)} />
         <button className="btn" disabled={!file} onClick={send}>{t("Upload")}</button>
       </div>
-      <p className="mt-2 text-xs text-slate-500">{t("Send the file exactly as the game wrote it; re-saving in a spreadsheet can change encoding and number formats.")}</p>
-      {msg && <div className="mt-2 text-sm text-emerald-700">{msg}</div>}
+      <p className="mt-2 text-[13px] text-muted">{t("Send the file exactly as the game wrote it; re-saving in a spreadsheet can change encoding and number formats.")}</p>
+      {msg && <div className="mt-2 text-sm text-good">{msg}</div>}
       <ErrorBox error={err} />
     </Card>
   );
@@ -140,11 +140,11 @@ function BatchDetail({ saveId, batchId, mappings, onChange, onMappingSaved }:
         <div>{t("Rows:")} <b>{batch.row_count}</b></div><div>{t("Status:")} <b>{tv(batch.status)}</b></div>
       </div>
       {batch.status === "imported" ? (
-        <div className="mb-3 rounded-md bg-slate-50 p-3 text-sm">
-          <div className="font-semibold">{t("Import report (mapping {name} v{version})", { name: r.mapping?.name, version: r.mapping?.version })}</div>
+        <div className="mb-3 rounded-md bg-raised p-3 text-sm">
+          <div className="font-medium">{t("Import report (mapping {name} v{version})", { name: r.mapping?.name, version: r.mapping?.version })}</div>
           <div>{t("Imported {imported} · Rejected {rejected} · Waiting for identity review {queued_for_review} · New players {new_players} · Matched {matched_players}", r)}</div>
-          {r.unmapped_headers?.length > 0 && <div className="text-xs text-slate-600">{t("Unmapped headers (kept in raw data):")} {r.unmapped_headers.join(", ")}</div>}
-          {r.mapped_headers_absent?.length > 0 && <div className="text-xs text-amber-700">{t("Mapped headers absent from file:")} {r.mapped_headers_absent.join(", ")}</div>}
+          {r.unmapped_headers?.length > 0 && <div className="text-[13px] text-muted">{t("Unmapped headers (kept in raw data):")} {r.unmapped_headers.join(", ")}</div>}
+          {r.mapped_headers_absent?.length > 0 && <div className="text-[13px] text-warn">{t("Mapped headers absent from file:")} {r.mapped_headers_absent.join(", ")}</div>}
           {monitorRun && (
             <div className="mt-1" data-testid="monitor-summary">
               {t("Monitoring ran automatically: {created} new · {refreshed} updated · {unchanged} unchanged priorities.", monitorRun)}{" "}
@@ -167,7 +167,7 @@ function BatchDetail({ saveId, batchId, mappings, onChange, onMappingSaved }:
           </div>
           {draft !== null && (
             <div>
-              <p className="text-xs text-slate-600">{t('Assign each column a canonical field (name, source_uid, date_of_birth, club, competition, positions, wage, contract_expiry, market_value, status, attr.*, stat.* with stat_kind, info.*) and a type (text, int, float, percent, money, money_range, date, int_range, position_list, bool), based on the profile below. Check the samples: if a header does not describe its values, use "Draft by position".')}</p>
+              <p className="text-[13px] text-muted">{t('Assign each column a canonical field (name, source_uid, date_of_birth, club, competition, positions, wage, contract_expiry, market_value, status, attr.*, stat.* with stat_kind, info.*) and a type (text, int, float, percent, money, money_range, date, int_range, position_list, bool), based on the profile below. Check the samples: if a header does not describe its values, use "Draft by position".')}</p>
               <JsonEditor value={draft} onChange={setDraft} rows={18} />
               <button className="btn mt-2" onClick={saveDraft}>{t("Save mapping")}</button>
             </div>
@@ -176,23 +176,23 @@ function BatchDetail({ saveId, batchId, mappings, onChange, onMappingSaved }:
       )}
       <ErrorBox error={err} />
       <details open={batch.status !== "imported"}>
-        <summary className="cursor-pointer text-sm font-semibold">{t("Column profile ({n} columns)", { n: batch.profile?.column_count })}</summary>
+        <summary className="cursor-pointer text-sm font-medium">{t("Column profile ({n} columns)", { n: batch.profile?.column_count })}</summary>
         <table className="tbl mt-2">
           <thead><tr><th>#</th><th>{t("Header")}</th><th>{t("Non-empty")}</th><th>{t("Kinds")}</th><th>{t("Symbols")}</th><th>{t("Samples")}</th></tr></thead>
           <tbody>
             {batch.profile?.columns.map((c: any) => (
               <tr key={c.index}>
                 <td>{c.index}</td><td><code>{c.header}</code></td><td>{c.non_empty}</td>
-                <td className="text-xs">{Object.entries(c.kinds).map(([k, v]) => `${k}:${v}`).join(" ")}</td>
-                <td className="text-xs">{c.symbols_seen.join(" ")}</td>
-                <td className="text-xs">{c.sample_values.join(" · ")}</td>
+                <td className="text-[13px]">{Object.entries(c.kinds).map(([k, v]) => `${k}:${v}`).join(" ")}</td>
+                <td className="text-[13px]">{c.symbols_seen.join(" ")}</td>
+                <td className="text-[13px]">{c.sample_values.join(" · ")}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </details>
       <details className="mt-3">
-        <summary className="cursor-pointer text-sm font-semibold">{t("Issues ({n})", { n: issues.data?.length ?? 0 })}</summary>
+        <summary className="cursor-pointer text-sm font-medium">{t("Issues ({n})", { n: issues.data?.length ?? 0 })}</summary>
         <table className="tbl mt-2">
           <thead><tr><th>{t("Line")}</th><th>{t("Column")}</th><th>{t("Severity")}</th><th>{t("Code")}</th><th>{t("Message")}</th><th>{t("Raw")}</th></tr></thead>
           <tbody>
@@ -215,10 +215,10 @@ function Reviews({ saveId, data, reload }: { saveId: string; data: any[] | null;
   };
   return (
     <Card title={t("Identity reviews ({n})", { n: data.length })}>
-      <p className="mb-2 text-sm text-slate-600">{t("These rows look like an existing player but their identity details differ. Nothing was merged; you decide.")}</p>
+      <p className="mb-2 text-sm text-muted">{t("These rows look like an existing player but their identity details differ. Nothing was merged; you decide.")}</p>
       <ErrorBox error={err} />
       {data.map((r) => (
-        <div key={r.id} className="mb-2 rounded-md border border-slate-200 p-2 text-sm">
+        <div key={r.id} className="mb-2 rounded-md border border-line p-2 text-sm">
           <div><b>{r.observed.values.name}</b> ({t("line {n}", { n: r.row_number })}) — {r.reason}</div>
           <div className="mt-1 flex flex-wrap gap-2">
             {r.candidate_player_ids.map((pid: string) => (

@@ -1,12 +1,236 @@
+/*
+  Save Assistant design system (one system for the whole app).
+
+  Built with tasteskill 2.5.1 (design-taste-frontend), adapted from company
+  sites to a data application. Dealt with its tools, not picked by taste:
+    kind      software
+    palette   blue-black-cornflower ("Night and sky blue"): near-black ground,
+              one sky-blue accent. A tool read for long sessions over tables
+              and figures: a dark, quiet ground keeps the numbers forward.
+    type      Host Grotesk (display 500, tight tracking) + JetBrains Mono for
+              figures, bundled locally (the app works offline)
+    radius    soft (8 / 12 / 20)
+    buttons   arrow: filled primary with an arrow; the secondary is a text link
+    mark      arc
+  Rules kept from the skill: the interface 90-95% neutral and one accent;
+  labels 13px at 500 in sentence case, never tracked capitals; nothing under
+  13px; highlight by contrast, not colour; one button pair, one card, one
+  radius scale, one link look; hover and press numbers from its motion.md;
+  focus ring 2px in the accent, never animated; reduced motion respected.
+  Left out on purpose (site-only rules): heroes, one section per screen,
+  photographs, scroll moments, shader effects.
+*/
 @import "tailwindcss";
+@import "@fontsource-variable/host-grotesk/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+@theme {
+  --color-bg: #0a0d14;
+  --color-surface: #131824;
+  --color-raised: #1a2030;
+  --color-ink: #e9edf3;
+  --color-muted: #8891a1;
+  --color-faint: #6b7385;
+  --color-line: color-mix(in oklab, #e9edf3 12%, transparent);
+  --color-line-strong: color-mix(in oklab, #e9edf3 22%, transparent);
+  --color-accent: #5ab9fc;
+  --color-accent-ink: #0a0d14;
+  --color-accent-soft: color-mix(in oklab, #5ab9fc 14%, transparent);
+  /* state colours: only for the state of a figure or a row, never decoration */
+  --color-good: #5fd4a0;
+  --color-warn: #f0c060;
+  --color-bad: #ff8a8a;
+
+  --font-sans: "Host Grotesk Variable", "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  --ease-ui: cubic-bezier(.2, .8, .2, 1);
+  --ease-enter: cubic-bezier(.22, 1, .36, 1);
+}
+
+:root {
+  color-scheme: dark;
+  --btn-h: 40px;
+  --btn-h-sm: 32px;
+  --m-in: 150ms;
+  --m-out: 120ms;
+  --m-press: 90ms;
+  --btn-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.5 6h8.5M6.5 2.5 10 6l-3.5 3.5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+@layer base {
+  html, body { margin: 0; }
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font: 400 15px/1.55 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1, h2, h3 { font-weight: 500; letter-spacing: -0.02em; }
+  ::selection { background: color-mix(in oklab, #5ab9fc 35%, transparent); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  code, pre, kbd { font-family: var(--font-mono); font-size: 13px; }
+  pre { white-space: pre-wrap; }
+  summary { cursor: pointer; }
+  summary::marker { color: var(--color-muted); }
+  hr { border-color: var(--color-line); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--color-raised); border: 2px solid var(--color-bg); border-radius: 999px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+}
 
 @layer components {
-  .card { @apply rounded-lg border border-slate-200 bg-white p-4 shadow-sm; }
-  .btn { @apply rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50; }
-  .btn-ghost { @apply rounded-md border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100; }
-  .input { @apply rounded-md border border-slate-300 px-2 py-1 text-sm; }
-  .tbl { @apply w-full text-left text-sm; }
-  .tbl th { @apply border-b border-slate-200 px-2 py-1 font-semibold text-slate-600; }
-  .tbl td { @apply border-b border-slate-100 px-2 py-1 align-top; }
-  .h2 { @apply mb-3 text-lg font-semibold; }
+  /* ---- page header: the page's name, once */
+  .page-title {
+    margin: 0 0 24px; font-size: 30px; line-height: 1.15; font-weight: 500;
+    letter-spacing: -0.035em;
+  }
+  .page-title:has(+ .page-sub) { margin-bottom: 4px; }
+  .tbl .btn-ghost { height: auto; }
+  .page-sub { margin: 0 0 28px; color: var(--color-muted); font-size: 15px; max-width: 70ch; }
+
+  /* ---- the one card */
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    padding: 20px 24px;
+  }
+  .card-title { margin: 0; font-size: 16px; font-weight: 500; letter-spacing: -0.01em; }
+  /* a card that leads somewhere lifts 2px and its border darkens a step */
+  a.card, .card.is-link {
+    display: block;
+    transition: transform 120ms var(--ease-ui), border-color 120ms var(--ease-ui);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    a.card:hover, .card.is-link:hover { transform: translateY(-2px); border-color: var(--color-line-strong); transition-duration: 180ms; }
+  }
+
+  /* ---- labels and figures */
+  .label { font-size: 13px; font-weight: 500; color: var(--color-muted); }
+  .figure { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .stat { font-family: var(--font-mono); font-size: 28px; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+
+  /* ---- the one button pair (dealt look: arrow) */
+  .btn, .btn-ghost {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: var(--btn-h); padding: 0 18px; border-radius: var(--radius-sm); border: 1px solid transparent;
+    font: 500 14px/1 var(--font-sans); white-space: nowrap; cursor: pointer;
+    transition: background-color var(--m-out) var(--ease-ui), color var(--m-out) var(--ease-ui),
+                border-color var(--m-out) var(--ease-ui), text-decoration-color var(--m-out) var(--ease-ui),
+                transform var(--m-press) var(--ease-ui);
+  }
+  .btn { background: var(--color-accent); color: var(--color-accent-ink); }
+  .btn:hover:not(:disabled) { background: color-mix(in oklab, var(--color-accent) 84%, var(--color-bg)); transition-duration: var(--m-in); }
+  /* the secondary is a text link at the button's height: one button look, never a second box */
+  .btn-ghost {
+    background: none; color: var(--color-ink); padding-inline: 6px;
+    text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--color-line-strong);
+  }
+  .btn-ghost:hover:not(:disabled) { text-decoration-color: currentColor; transition-duration: var(--m-in); }
+  .btn.go::after, .btn-ghost::after {
+    content: ""; flex: none; width: 12px; height: 12px; margin-right: -2px; background: currentColor;
+    -webkit-mask: var(--btn-glyph) center / contain no-repeat; mask: var(--btn-glyph) center / contain no-repeat;
+    transition: transform var(--m-out) var(--ease-ui);
+  }
+  /* the arrow is for going somewhere: a primary carries it only with .go; a secondary that acts in place drops it */
+  .btn-ghost.no-arrow::after { display: none; }
+  .btn:disabled, .btn-ghost:disabled { opacity: .45; cursor: not-allowed; }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn.go:hover:not(:disabled)::after, .btn-ghost:hover:not(:disabled)::after { transform: translateX(3px); transition-duration: var(--m-in); }
+  }
+  .btn:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+  .btn-ghost:active:not(:disabled) { transform: scale(.985); }
+
+  /* ---- the one link look: a faint hairline, an ink line drawn on hover */
+  .link {
+    color: var(--color-ink); text-decoration: none; cursor: pointer;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat,
+                linear-gradient(var(--color-line-strong), var(--color-line-strong)) 0 100% / 100% 1px no-repeat;
+    transition: background-size var(--m-out) var(--ease-ui);
+  }
+  .link:hover { background-size: 100% 1px, 100% 1px; transition-duration: var(--m-in); }
+
+  /* ---- fields: the accent border and a 3px soft ring on focus */
+  .input {
+    height: 40px; padding: 0 12px; border-radius: var(--radius-sm);
+    background: var(--color-bg); color: var(--color-ink);
+    border: 1px solid var(--color-line-strong); font: 400 14px/1.2 var(--font-sans);
+    transition: border-color 140ms var(--ease-ui), box-shadow 140ms var(--ease-ui);
+  }
+  textarea.input { height: auto; padding: 10px 12px; line-height: 1.5; }
+  select.input { padding-right: 32px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5l3-3' fill='none' stroke='%238891a1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 12px; }
+  .input::placeholder { color: var(--color-faint); }
+  .input:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
+  input[type="checkbox"] { accent-color: var(--color-accent); width: 16px; height: 16px; vertical-align: -3px; }
+  input[type="file"] { font-size: 14px; color: var(--color-muted); }
+  input[type="file"]::file-selector-button {
+    margin-right: 12px; height: 40px; padding: 0 14px; border-radius: var(--radius-sm); cursor: pointer;
+    background: var(--color-raised); color: var(--color-ink); border: 1px solid var(--color-line-strong); font: 500 14px var(--font-sans);
+  }
+
+  /* ---- tables: figures in mono, rules in the hairline */
+  .tbl { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+  .tbl th {
+    padding: 10px 12px; border-bottom: 1px solid var(--color-line-strong);
+    font-size: 13px; font-weight: 500; color: var(--color-muted); white-space: nowrap;
+  }
+  .tbl td { padding: 10px 12px; border-bottom: 1px solid var(--color-line); vertical-align: top; font-variant-numeric: tabular-nums; }
+  .tbl tbody tr { transition: background-color 120ms var(--ease-ui); }
+  .tbl tbody tr:hover { background: color-mix(in oklab, var(--color-ink) 3%, transparent); }
+  .tbl tbody tr:last-child td { border-bottom: 0; }
+
+  /* ---- chips (state of a figure) */
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px;
+    border-radius: 6px; font-size: 13px; font-weight: 500; white-space: nowrap;
+    background: color-mix(in oklab, currentColor 14%, transparent);
+  }
+  .chip::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+
+  /* ---- notes: a quiet panel, never a coloured bar behind words */
+  .note {
+    border-radius: var(--radius-sm); padding: 12px 14px; font-size: 14px;
+    background: color-mix(in oklab, var(--color-warn) 9%, var(--color-surface));
+    border: 1px solid color-mix(in oklab, var(--color-warn) 28%, transparent);
+    color: var(--color-ink);
+  }
+  .note--bad { background: color-mix(in oklab, var(--color-bad) 9%, var(--color-surface)); border-color: color-mix(in oklab, var(--color-bad) 30%, transparent); }
+
+  /* ---- the sidebar */
+  .side-link {
+    position: relative; display: flex; align-items: center; height: 36px; padding: 0 12px;
+    border-radius: var(--radius-sm); font-size: 15px; font-weight: 500; color: var(--color-muted);
+    transition: color var(--m-out) var(--ease-ui), background-color var(--m-out) var(--ease-ui);
+  }
+  .side-link:hover { color: var(--color-ink); transition-duration: var(--m-in); }
+  .side-link[aria-current="page"] { color: var(--color-ink); background: var(--color-raised); }
+  .side-link[aria-current="page"]::before {
+    content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 2px; border-radius: 2px; background: var(--color-accent);
+  }
+
+  /* ---- the dealt mark (arc) */
+  .mark {
+    display: inline-block; width: 22px; height: 22px; flex: none; background: var(--color-accent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.5 21.5V12a9.5 9.5 0 0 1 19 0v9.5h-6V12a3.5 3.5 0 0 0-7 0v9.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.5 21.5V12a9.5 9.5 0 0 1 19 0v9.5h-6V12a3.5 3.5 0 0 0-7 0v9.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  /* ---- the page's entrance, once per page: the header first, then the rest */
+  .page-enter > * > * { animation: enter 520ms var(--ease-enter) both; }
+  .page-enter > * > *:nth-child(2) { animation-delay: 60ms; }
+  .page-enter > * > *:nth-child(3) { animation-delay: 120ms; }
+  .page-enter > * > *:nth-child(n+4) { animation-delay: 180ms; }
+}
+
+@keyframes enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-property: color, background-color, border-color !important; }
 }
