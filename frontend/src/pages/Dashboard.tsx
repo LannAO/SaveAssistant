@@ -1,3 +1,4 @@
+import { Check, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Nav } from "../App";
 import { api } from "../api";
@@ -18,7 +19,15 @@ const SEV_LEVEL: Record<string, string> = { high: "low", medium: "moderate", low
 
 export default function Dashboard({ saveId, nav }: { saveId: string; nav: Nav }) {
   const ctx = useLoad(() => api.get<any>(`/saves/${saveId}/memory/context`), [saveId]);
+  const sc = useLoad(() => api.get<any>(`/saves/${saveId}/scouting`), [saveId]);
   const c = ctx.data;
+  const marked = (sc.data?.players ?? []).filter((p: any) => p.mark);
+  const steps = c ? [
+    { done: c.current_squad_size > 0, title: t("Import your squad"), text: t("In FM27, open your squad view, export it as CSV and drop it on the Imports page."), go: "imports" },
+    { done: (sc.data?.total ?? 0) > 0, title: t("Import a scouting list"), text: t("Export a recruitment search or shortlist view as CSV and import it too."), go: "imports" },
+    { done: marked.length > 0, title: t("Mark your targets"), text: t("In Scouting, compare scouted players with your squad and mark targets or players to watch."), go: "scout" },
+    { done: !!c.sporting_identity.version, title: t("Describe your club's identity"), text: t("Write down the style and the plan; the Sporting Director uses it in every answer."), go: "club" },
+  ] : [];
   return (
     <div>
       <h1 className="page-title">{t("Dashboard")}</h1>
@@ -26,10 +35,27 @@ export default function Dashboard({ saveId, nav }: { saveId: string; nav: Nav })
       <Loading loading={ctx.loading} /><ErrorBox error={ctx.error} />
       {c && (
         <>
+          {steps.some((x) => !x.done) && (
+            <section className="card mb-5" data-testid="getting-started">
+              <h2 className="card-title mb-1">{t("Getting started")}</h2>
+              <p className="mb-3 text-[14px] text-muted">{t("{done} of {total} done. Each step uses only your own exported data.", { done: steps.filter((x) => x.done).length, total: steps.length })}</p>
+              <ol className="grid gap-2 md:grid-cols-2">
+                {steps.map((x, i) => (
+                  <li key={i}>
+                    <button className={`flex w-full items-start gap-3 rounded-[10px] border border-line p-3 text-left transition-colors hover:border-line-strong ${x.done ? "opacity-60" : ""}`} onClick={() => nav(x.go)}>
+                      <span className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold ${x.done ? "bg-good/15 text-good" : "bg-accent/15 text-accent"}`}>
+                        {x.done ? <Check size={14} /> : i + 1}</span>
+                      <span className="min-w-0 flex-1"><span className="block text-[15px] font-medium">{x.title}</span>
+                        <span className="block text-[13px] text-muted">{x.text}</span></span>
+                      {!x.done && <ChevronRight size={16} className="mt-1 shrink-0 text-muted" />}
+                    </button>
+                  </li>))}
+              </ol>
+            </section>)}
           <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Stat label={t("Latest in-game date")} value={c.latest_game_date ?? "—"} sub={c.latest_game_date ? null : t("no imports yet")} />
             <Stat label={t("Current squad")} value={c.current_squad_size} sub={c.own_competition ?? t("Competition") + ": —"} />
-            <Stat label={t("Imports")} value={`${c.imports.imported}/${c.imports.total}`} sub={t("files imported")} />
+            <Stat label={t("Scouted players")} value={sc.data?.total ?? "—"} sub={t("{n} marked as target", { n: marked.filter((p: any) => p.mark.status === "target").length })} />
             <Stat label={t("Priorities open")} value={c.open_priorities.length} sub={t("from monitoring and your own notes")} />
           </div>
           <div className="grid gap-5 lg:grid-cols-[1fr_380px]">

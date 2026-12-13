@@ -1,3 +1,4 @@
+import { Activity, Binoculars, FileUp, Flag, Gavel, LayoutDashboard, ListChecks, MessagesSquare, Shapes, Users, type LucideIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { api } from "./api";
 import { ErrorBox, Loading } from "./components/ui";
@@ -15,16 +16,20 @@ const Performance = lazy(() => import("./pages/Performance"));
 const PlayerPage = lazy(() => import("./pages/Player"));
 const Priorities = lazy(() => import("./pages/Priorities"));
 const Recruitment = lazy(() => import("./pages/Recruitment"));
+const Scout = lazy(() => import("./pages/Scout"));
 const Squad = lazy(() => import("./pages/Squad"));
 const Tactics = lazy(() => import("./pages/Tactics"));
 
 export type Save = { id: string; name: string; club_name: string | null };
 export type Nav = (page: string, arg?: string) => void;
 
-const PAGES = (): [string, string][] => [
-  ["dashboard", t("Dashboard")], ["imports", t("Imports")], ["squad", t("Squad")], ["performance", t("Performance")],
-  ["recruitment", t("Recruitment")], ["tactics", t("Tactics")], ["club", t("Identity & Plan")],
-  ["priorities", t("Priorities")], ["decisions", t("Decisions")], ["assistant", t("Sporting Director")],
+type NavItem = [string, string, LucideIcon];
+const SECTIONS = (): [string | null, NavItem[]][] => [
+  [null, [["dashboard", t("Dashboard"), LayoutDashboard], ["assistant", t("Sporting Director"), MessagesSquare]]],
+  [t("Club"), [["squad", t("Squad"), Users], ["performance", t("Performance"), Activity], ["tactics", t("Tactics"), Shapes]]],
+  [t("Market"), [["scout", t("Scouting"), Binoculars]]],
+  [t("Planning"), [["club", t("Identity & Plan"), Flag], ["priorities", t("Priorities"), ListChecks], ["decisions", t("Decisions"), Gavel]]],
+  [t("Data"), [["imports", t("Imports"), FileUp]]],
 ];
 
 function parseHash(): [string, string | undefined] {
@@ -60,7 +65,7 @@ export default function App() {
   const props = { saveId: save.id, nav };
   const body = {
       dashboard: <Dashboard {...props} />, imports: <Imports {...props} />, squad: <Squad {...props} />,
-      performance: <Performance {...props} />, recruitment: <Recruitment {...props} />,
+      performance: <Performance {...props} />, recruitment: <Recruitment {...props} />, scout: <Scout {...props} />,
       tactics: <Tactics {...props} />, club: <Club {...props} />, priorities: <Priorities {...props} />,
       decisions: <Decisions {...props} />, assistant: <Assistant {...props} />,
       player: <PlayerPage {...props} playerId={arg ?? ""} />,
@@ -76,9 +81,17 @@ export default function App() {
             <div className="mt-0.5 truncate font-medium" title={save.name}>{save.name}</div>
             {save.club_name && <div className="truncate text-sm text-muted">{save.club_name}</div>}
           </div>
-          <nav className="mt-5 flex flex-col gap-0.5" aria-label={t("Pages")}>
-            {PAGES().map(([k, label]) => (
-              <a key={k} href={`#/${k}`} className="side-link" aria-current={page === k ? "page" : undefined}>{label}</a>
+          <nav className="mt-3 flex flex-col gap-0.5" aria-label={t("Pages")}>
+            {SECTIONS().map(([title, items], i) => (
+              <div key={i} className="flex flex-col gap-0.5">
+                {title && <div className="side-group">{title}</div>}
+                {items.map(([k, label, Icon]) => (
+                  <a key={k} href={`#/${k}`} className="side-link"
+                    aria-current={page === k || (k === "scout" && page === "recruitment") ? "page" : undefined}>
+                    <Icon size={17} strokeWidth={1.75} />{label}
+                  </a>
+                ))}
+              </div>
             ))}
           </nav>
           <div className="mt-auto space-y-3 pt-6">

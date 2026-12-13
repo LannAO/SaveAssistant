@@ -96,6 +96,10 @@ class MappingDefinition(BaseModel):
     # by position.
     header_mode: Literal["by_name", "by_position"] = "by_name"
     file_header: list[str] | None = None
+    # What this export is, when the format itself says so (e.g. the squad
+    # view is always the user's own squad). Lets a one-step import skip the
+    # scope question; the user can still choose another scope.
+    default_scope: Literal["own_squad", "scouting", "other"] | None = None
 
     @model_validator(mode="after")
     def _consistency(self) -> MappingDefinition:

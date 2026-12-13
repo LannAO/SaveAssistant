@@ -51,6 +51,28 @@ async def upload(
     return _batch(batch, dup)
 
 
+@router.post("/saves/{save_id}/imports/quick", status_code=201)
+async def quick_import(
+    save_id: str,
+    file: UploadFile = File(...),
+    game_date: date = Form(...),
+    scope: str | None = Form(None),
+    session: Session = Depends(get_session),
+    settings: Settings = Depends(get_settings),
+):
+    """Upload and, when the format is recognised, import in one step."""
+    content = await file.read(settings.max_upload_bytes + 1)
+    batch, dup = service.quick_import(
+        session, save_id, filename=file.filename or "upload.csv", content=content,
+        max_bytes=settings.max_upload_bytes, game_date=game_date, scope=scope or None,
+    )
+    out = _batch(batch, dup)
+    if batch.status == "imported" and not dup:
+        out["monitor"] = monitor.run_after_change(
+            session, save_id, settings.analytics, settings.auto_monitor, trigger=f"import:{batch.id}")
+    return out
+
+
 @router.get("/saves/{save_id}/imports")
 def list_imports(save_id: str, session: Session = Depends(get_session)):
     require_save(session, save_id)

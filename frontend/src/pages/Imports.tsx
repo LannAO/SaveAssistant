@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { CheckCircle2, FileUp, UploadCloud } from "lucide-react";
+import { useRef, useState } from "react";
 import type { Nav } from "../App";
 import { api } from "../api";
 import { Card, Empty, ErrorBox, JsonEditor, Loading, V, errorText, useLoad } from "../components/ui";
@@ -35,7 +36,7 @@ function draftPositional(header: string[], filename: string) {
   };
 }
 
-export default function Imports({ saveId }: { saveId: string; nav: Nav }) {
+export default function Imports({ saveId, nav }: { saveId: string; nav: Nav }) {
   const list = useLoad(() => api.get<any[]>(`/saves/${saveId}/imports`), [saveId]);
   const mappings = useLoad(() => api.get<any[]>("/mappings"), []);
   const reviews = useLoad(() => api.get<any[]>(`/saves/${saveId}/identity-reviews`), [saveId]);
@@ -43,7 +44,13 @@ export default function Imports({ saveId }: { saveId: string; nav: Nav }) {
   return (
     <div>
       <h1 className="page-title">{t("Imports")}</h1>
-      <Upload saveId={saveId} onDone={(id) => { list.reload(); setSelected(id); }} />
+      <p className="page-sub">{t("Export a view from FM27 as CSV and drop it here. Known formats (squad, recruitment) are recognised and imported in one step.")}</p>
+      <QuickImport saveId={saveId} lastDate={list.data?.find((b) => b.game_date)?.game_date ?? ""} nav={nav}
+        onDone={(id, needsMapping) => { list.reload(); reviews.reload(); if (needsMapping) setSelected(id); }} />
+      <details className="mb-5">
+        <summary className="cursor-pointer text-[14px] text-muted hover:text-ink">{t("Advanced: upload with a manual mapping")}</summary>
+        <div className="mt-3"><Upload saveId={saveId} onDone={(id) => { list.reload(); setSelected(id); }} /></div>
+      </details>
       <Card title={t("Files")}>
         <Loading loading={list.loading} /><ErrorBox error={list.error} />
         {list.data?.length === 0 ? <Empty>{t("No files uploaded yet.")}</Empty> : (
@@ -68,6 +75,78 @@ export default function Imports({ saveId }: { saveId: string; nav: Nav }) {
       <Reviews saveId={saveId} data={reviews.data} reload={reviews.reload} />
       <MappingList data={mappings.data} />
     </div>
+  );
+}
+
+function QuickImport({ saveId, lastDate, nav, onDone }: { saveId: string; lastDate: string; nav: Nav; onDone: (id: string, needsMapping: boolean) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [gameDate, setGameDate] = useState<string | null>(null);
+  const [scope, setScope] = useState("");
+  const [askScope, setAskScope] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [drag, setDrag] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [result, setResult] = useState<any>(null);
+  const date = gameDate ?? lastDate;
+  const pick = (f: File | null | undefined) => { if (f) { setFile(f); setResult(null); setErr(null); setAskScope(false); setScope(""); } };
+  const send = async () => {
+    if (!file || !date) return;
+    const f = new FormData();
+    f.append("file", file); f.append("game_date", date);
+    if (scope) f.append("scope", scope);
+    setBusy(true); setErr(null);
+    try {
+      const b = await api.upload<any>(`/saves/${saveId}/imports/quick`, f);
+      setResult(b); setFile(null);
+      onDone(b.id, b.status !== "imported");
+    } catch (e: any) {
+      if (e?.code === "validation_failed" && !scope && /scope|reconhecido|recognised/i.test(e.message)) setAskScope(true);
+      setErr(errorText(e));
+    } finally { setBusy(false); }
+  };
+  const r = result?.report;
+  return (
+    <section className="card mb-5">
+      <div
+        className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[12px] border-2 border-dashed px-6 py-8 text-center transition-colors ${drag ? "border-accent bg-accent/5" : "border-line hover:border-line-strong"}`}
+        onClick={() => input.current?.click()}
+        onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
+        onDrop={(e) => { e.preventDefault(); setDrag(false); pick(e.dataTransfer.files?.[0]); }}>
+        {file ? <FileUp size={28} className="text-accent" /> : <UploadCloud size={28} className="text-muted" />}
+        <div className="text-[15px] font-medium">{file ? file.name : t("Drop a .csv here or click to choose")}</div>
+        <div className="text-[13px] text-muted">{file ? t("{kb} KB", { kb: Math.ceil(file.size / 1024) }) : t("Send the file exactly as the game wrote it.")}</div>
+        <input ref={input} data-testid="quick-file" type="file" accept=".csv,text/csv,text/plain" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
+      </div>
+      <div className="mt-4 flex flex-wrap items-end gap-3">
+        <label className="text-[13px] text-muted">{t("In-game date of the export")}
+          <input type="date" data-testid="quick-date" className="input mt-1 block" value={date} onChange={(e) => setGameDate(e.target.value)} /></label>
+        {askScope && (
+          <label className="text-[13px] text-muted">{t("What does this file contain?")}
+            <select className="input mt-1 block" value={scope} onChange={(e) => setScope(e.target.value)}>
+              <option value="">{t("Choose…")}</option>
+              <option value="own_squad">{tv("own_squad")}</option><option value="scouting">{tv("scouting")}</option><option value="other">{tv("other")}</option>
+            </select></label>)}
+        <button className="btn go" data-testid="quick-import" disabled={!file || !date || busy || (askScope && !scope)} onClick={send}>
+          {busy ? t("Importing…") : t("Import")}</button>
+        {!date && file && <span className="text-[13px] text-warn">{t("Set the in-game date shown in FM when you exported.")}</span>}
+      </div>
+      {err && !askScope && <ErrorBox error={err} />}
+      {askScope && <p className="mt-2 text-[13px] text-warn">{err}</p>}
+      {result && (
+        <div className="mt-4 rounded-[10px] border border-line bg-raised/40 p-4 text-[14px]" data-testid="quick-result">
+          {result.duplicate_of_existing ? <p>{t("This exact file was already uploaded; showing the existing import.")}</p>
+            : result.status === "imported" ? (<>
+              <p className="flex items-center gap-2 font-medium text-good"><CheckCircle2 size={17} /> {t("Imported {n} players as {scope}.", { n: r?.imported ?? 0, scope: tv(result.scope) })}</p>
+              <p className="mt-1 text-muted">{t("{new} new, {matched} already known, {review} waiting for identity review, {rejected} rejected.", { new: r?.new_players ?? 0, matched: r?.matched_players ?? 0, review: r?.queued_for_review ?? 0, rejected: r?.rejected ?? 0 })}</p>
+              <div className="mt-3 flex gap-2">
+                {result.scope === "own_squad" && <button className="btn" onClick={() => nav("squad")}>{t("Open squad")}</button>}
+                {result.scope === "scouting" && <button className="btn" onClick={() => nav("scout")}>{t("Open scouting")}</button>}
+                <button className="btn-ghost" onClick={() => nav("dashboard")}>{t("Dashboard")}</button>
+              </div>
+            </>) : <p className="text-warn">{t("The file was received but needs a mapping: see the details below.")}</p>}
+        </div>)}
+    </section>
   );
 }
 

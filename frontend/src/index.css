@@ -40,6 +40,13 @@
   --color-good: #5fd4a0;
   --color-warn: #f0c060;
   --color-bad: #ff8a8a;
+  --color-gold: #f5c451;
+  /* attribute scale 1-20, FM-like: weak → elite */
+  --color-a1: #ff7b7b;
+  --color-a2: #f0a35e;
+  --color-a3: #e8d26a;
+  --color-a4: #8fd67f;
+  --color-a5: #4fd1a5;
 
   --font-sans: "Host Grotesk Variable", "Host Grotesk", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -92,6 +99,39 @@
   }
   .page-title:has(+ .page-sub) { margin-bottom: 4px; }
   .tbl .btn-ghost { height: auto; }
+
+  /* ---- player tables: vertically centred rows, room for avatars */
+  .tbl.tbl-players td { vertical-align: middle; padding-top: 9px; padding-bottom: 9px; }
+  .tbl-players th:first-child, .tbl-players td:first-child { padding-left: 20px; }
+  .tbl-players th:last-child, .tbl-players td:last-child { padding-right: 20px; }
+  .tbl-dense th, .tbl-dense td { padding-left: 6px; padding-right: 6px; }
+  .tbl-dense th:first-child, .tbl-dense td:first-child { padding-left: 20px; position: sticky; left: 0; background: var(--color-surface); z-index: 1; }
+  .tbl th button { font: inherit; color: inherit; }
+
+  /* ---- segmented tabs */
+  .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-sm); background: var(--color-surface); border: 1px solid var(--color-line); }
+  .seg-item { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 6px; font-size: 14px; font-weight: 500; color: var(--color-muted); transition: color 120ms var(--ease-ui), background-color 120ms var(--ease-ui); }
+  .seg-item:hover { color: var(--color-ink); }
+  .seg-item[aria-selected="true"] { background: var(--color-raised); color: var(--color-ink); }
+  .seg-count { font-family: var(--font-mono); font-size: 12px; color: var(--color-faint); }
+  .seg-item[aria-selected="true"] .seg-count { color: var(--color-accent); }
+
+  /* ---- icon buttons and filter pills */
+  .btn-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--radius-sm);
+    color: var(--color-muted); border: 1px solid var(--color-line); background: var(--color-surface);
+    transition: color 120ms var(--ease-ui), background-color 120ms var(--ease-ui), border-color 120ms var(--ease-ui); }
+  .btn-icon.sm { width: 30px; height: 30px; border-color: transparent; background: transparent; }
+  .btn-icon:hover { color: var(--color-ink); background: var(--color-raised); }
+  .btn-icon.is-on { color: var(--color-accent); border-color: color-mix(in oklab, currentColor 40%, transparent); background: color-mix(in oklab, currentColor 12%, transparent); }
+  .pill { height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--color-line-strong); font: 600 12px var(--font-mono); letter-spacing: .03em; color: var(--color-muted);
+    transition: color 120ms var(--ease-ui), background-color 120ms var(--ease-ui), border-color 120ms var(--ease-ui); }
+  .pill:hover { color: var(--color-ink); }
+  .pill.is-on { color: var(--color-accent-ink); background: var(--color-accent); border-color: var(--color-accent); }
+
+  /* ---- sidebar groups */
+  .side-group { margin: 18px 12px 6px; font-size: 12px; font-weight: 500; color: var(--color-faint); }
+  .side-link svg { flex-shrink: 0; opacity: .8; }
+  .side-link[aria-current="page"] svg { color: var(--color-accent); opacity: 1; }
   .page-sub { margin: 0 0 28px; color: var(--color-muted); font-size: 15px; max-width: 70ch; }
 
   /* ---- the one card */
@@ -205,7 +245,7 @@
 
   /* ---- the sidebar */
   .side-link {
-    position: relative; display: flex; align-items: center; height: 36px; padding: 0 12px;
+    position: relative; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px;
     border-radius: var(--radius-sm); font-size: 15px; font-weight: 500; color: var(--color-muted);
     transition: color var(--m-out) var(--ease-ui), background-color var(--m-out) var(--ease-ui);
   }

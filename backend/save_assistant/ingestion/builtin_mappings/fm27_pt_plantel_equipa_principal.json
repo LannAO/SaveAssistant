@@ -1769,5 +1769,6 @@
  ],
  "decimal_separator": ",",
  "thousands_separator": "",
- "position_parser": "fm_notation_pt"
+ "position_parser": "fm_notation_pt",
+ "default_scope": "own_squad"
 }
