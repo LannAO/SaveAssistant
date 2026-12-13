@@ -23,6 +23,7 @@ from save_assistant.core.config import Settings
 from save_assistant.core.db import make_engine, make_session_factory, run_migrations
 from save_assistant.core.errors import SaveAssistantError
 from save_assistant.core.i18n import reset_language, set_language
+from save_assistant.ingestion.service import ensure_builtin_mappings
 
 
 class LanguageMiddleware:
@@ -50,6 +51,9 @@ def create_app(settings: Settings | None = None, *, provider=None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = engine
     app.state.session_factory = make_session_factory(engine)
+    with app.state.session_factory() as session:
+        ensure_builtin_mappings(session)
+        session.commit()
     app.state.provider_override = provider  # tests inject a scripted provider here
 
     app.add_middleware(LanguageMiddleware)

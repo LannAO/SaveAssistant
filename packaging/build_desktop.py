@@ -52,6 +52,8 @@ def main() -> None:
         data(dist, "frontend/dist"),
         data(ROOT / "backend" / "alembic.ini", "backend"),
         data(ROOT / "backend" / "migrations", "backend/migrations"),
+        data(ROOT / "backend" / "save_assistant" / "ingestion" / "builtin_mappings",
+             "save_assistant/ingestion/builtin_mappings"),
         f"--paths={ROOT / 'backend'}",
         "--collect-submodules=save_assistant",
         "--collect-submodules=uvicorn",

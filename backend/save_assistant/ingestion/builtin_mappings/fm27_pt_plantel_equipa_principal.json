@@ -1,0 +1,1773 @@
+{
+ "name": "fm27-pt-plantel-equipa-principal",
+ "description": "FM27 (Portuguese) squad view 'Plantel – Equipa principal', CSV export with every column. The header line lists the columns in reverse order (last unnamed column Col229 stays last); columns are read by position. See docs/data/schemas/fm27-pt-plantel-equipa-principal.md.",
+ "source_notes": "Real export plantel_equipa_principal_export_20261212_223401.csv supplied by the user on 2026-12-13. UTF-8, ';' delimiter, CRLF, 39 data rows, 229 columns; decimal comma in most columns, decimal point in some computed ones.",
+ "header_mode": "by_position",
+ "file_header": [
+  "Alcance Aéreo",
+  "Comando de Área",
+  "Comunicação",
+  "Excentricidade",
+  "Carga de treino",
+  "Cabeceamentos perdidos por jogo",
+  "Jogo de Mãos",
+  "Pontapé",
+  "Carga de Jogo",
+  "Saídas a Punhos",
+  "Um Para Um",
+  "Cabeceamentos ganhos por jogo",
+  "Cabeceamentos Ganhos",
+  "Proporção de vitórias",
+  "Reflexos",
+  "(Tendência) para Saídas da Baliza",
+  "Percentagem de cruzamentos concluídos em jogo aberto",
+  "Percentagem de Cabeceamentos Ganhos",
+  "Melhor Jogador em Campo",
+  "Proporção de cruzamentos concluídos",
+  "Cabeceamentos decisivos por jogo",
+  "Cruzamentos Tentados",
+  "Cruzamentos Tentados em Jogo Aberto",
+  "Cruzamentos tentados por jogo",
+  "Cruzamentos concluídos em jogo aberto por jogo",
+  "Cruzamentos concluídos em jogo aberto",
+  "Sem sofrer golos por 90 minutos",
+  "Lançamentos",
+  "Distância percorrida em cada 90 minutos",
+  "Fintas",
+  "Distância Percorrida",
+  "Cruzamentos concluídos por jogo",
+  "Cruzamentos Concluídos",
+  "Fintas em 90",
+  "Agressividade",
+  "Antecipação",
+  "Cruzamentos tentados em jogo aberto por jogo",
+  "Foras-de-jogo",
+  "Erros que deram em Golo",
+  "Passes Completados",
+  "Passes concluídos por jogo",
+  "Perdas de posse da bola por jogo",
+  "Compostura",
+  "Concentração",
+  "Passes em progressão por jogo",
+  "Oportunidades criadas por jogo",
+  "Passes tentados",
+  "Passes Progressivos",
+  "Assistências por 90 minutos",
+  "Passes Decisivos",
+  "Passes tentados por jogo",
+  "Defesas com Ponta dos Dedos",
+  "Sprints de alta intensidade em cada 90",
+  "Assistências esperadas",
+  "Golos Esperados Defendidos",
+  "Golos esperados evitados por 90 minutos",
+  "Percentagem de Defesas Prevista",
+  "Taxa de Conversão (%)",
+  "Percentagem de defesas",
+  "Bolas agarradas",
+  "Bolas defendidas",
+  "Percentagem de remates à baliza",
+  "Remates à baliza por jogo",
+  "Remates por 90 minutos",
+  "Oportunidades Claras de Golo criadas",
+  "Golos sofridos por 90 minutos",
+  "Golos esperados por remate",
+  "Golos marcados de fora da área",
+  "Remates",
+  "Remates em livres",
+  "Remates de fora da área em cada 90 minutes",
+  "Remates à baliza",
+  "Desarmes conseguidos por jogo",
+  "Percentagem de desarmes conseguidos",
+  "Desarmes conseguidos",
+  "Bloqueios",
+  "Movimentos de Pressão tentados por 90 minutos",
+  "Pressões Tentadas",
+  "Bloqueios por 90 minutos",
+  "Pressões concluídas",
+  "Desarmes decisivos por jogo",
+  "Desarmes Decisivos",
+  "Alívios",
+  "Conquistas de posse da bola por jogo",
+  "Passes decisivos em jogo aberto por jogo",
+  "Alívios por jogo",
+  "Adaptabilidade",
+  "Remates Bloqueados",
+  "Intercepções por jogo",
+  "Preço exigido",
+  "Movimentos de Pressão bem sucedidos por 90 minutos",
+  "Jogo Sujo",
+  "Reputação no seu País",
+  "Jogos Importantes",
+  "Propensão a Lesões",
+  "Lealdade",
+  "É newgen",
+  "Pressão",
+  "C.P.",
+  "Consistência",
+  "R.A.",
+  "Profissionalismo",
+  "C.A.",
+  "Desportivismo",
+  "Controvérsia",
+  "Temperamento",
+  "Intercepções",
+  "Versatilidade",
+  "Ambição",
+  "Remates Bloqueados a Defende por jogo",
+  "Pts LT",
+  "RM",
+  "Percentagem de passes concluídos",
+  "Lesão Recorrente",
+  "Passes decisivos por jogo",
+  "Desarmes tentados",
+  "Assistências esperadas por 90 minutos",
+  "Golos Esperados Acima do Previsto",
+  "Golos Esperados (xG) por 90 minutos",
+  "Momento de forma do clube",
+  "Decisões",
+  "Faltas Contra",
+  "Determinação",
+  "Imprevisibilidade",
+  "Bravura",
+  "Faltas Cometidas",
+  "Jogos Empatados",
+  "Posicionamento",
+  "Visão de Jogo",
+  "Jogos ausente de seguida",
+  "Golos Sofridos",
+  "Trabalho de Equipa",
+  "Vitórias",
+  "Derrotas",
+  "Aceleração",
+  "Momento de forma internacional",
+  "Últimos 5 jogos internacionais",
+  "Forma com valor",
+  "Minutos por jogo",
+  "Minutos Desde Último Golo",
+  "Minutos Desde Último Golo Sofrido",
+  "Golos por 90 minutos",
+  "Golos esperados sem penáltis",
+  "Classificação do último jogo",
+  "Golos esperados sem penáltis por 90 minutos",
+  "Penáltis Cobrados",
+  "Penáltis Enfrentados",
+  "Últimos 5 jogos no clube",
+  "Índice de Trabalho",
+  "Aptidão Física",
+  "Liderança",
+  "Agilidade",
+  "Pontos por Jogo",
+  "Penáltis concretizados",
+  "Proporção de penáltis convertidos",
+  "Golos da equipa",
+  "Jogos a titular",
+  "Golos sofridos pela equipa",
+  "Golos sofridos pela equipa por 90 minutos",
+  "Defesas por jogo",
+  "Proporção de Penáltis Defendidos",
+  "Equilíbrio",
+  "Cabeceamentos Tentados",
+  "Golos DS",
+  "Valor Estimado",
+  "Golos Esperados (xG)",
+  "AT League Apps",
+  "AT League Goals",
+  "Jogos DS",
+  "Golos da equipa por 90 minutos",
+  "Penáltis Defendidos",
+  "Resistência",
+  "Impulsão",
+  "Força",
+  "Cantos",
+  "Cruzamentos",
+  "Finta",
+  "Finalização",
+  "Livres",
+  "Cabeceamento",
+  "Remates de Longe",
+  "Primeiro Toque",
+  "Lançamentos Longos",
+  "Marcação de Penáltis",
+  "Velocidade",
+  "Desarme",
+  "Técnica",
+  "Passe",
+  "Prós",
+  "Clube",
+  "Divisão",
+  "Data de Início do Contrato",
+  "Data Nasc.",
+  "Data de fim do contrato",
+  "Altura",
+  "Nacionalidade",
+  "Média de minutos por golo",
+  "Classificação média no clube",
+  "Sem golos sofridos",
+  "Reputação Mundial",
+  "Nível global de satisfação",
+  "Satisfação",
+  "Moral",
+  "Residência",
+  "Contras",
+  "Opinião do treinador adjunto sobre o estilo de jogo deste jogador",
+  "Marcação",
+  "Minutos",
+  "Quanto tempo esteve este jogador afastado por lesões esta época",
+  "Eficácia",
+  "Ver",
+  "Cartões Amarelos",
+  "Média de desempenho",
+  "Assist.",
+  "Golos",
+  "Presenças",
+  "Últimos 5 Jogos",
+  "Satisfação com o Tempo de Jogo",
+  "Moral",
+  "Ritmo de Jogo",
+  "Condição Física Geral",
+  "Uma combinação da capacidade de um jogador e da sua aptidão para cumprir a função táctica que lhe está a ser pedida.",
+  "Valor",
+  "Opinião do treinador adjunto sobre a capacidade potencial deste jogador",
+  "Idade",
+  "Posição",
+  "Jogador",
+  "Informação de Estado",
+  "Col229"
+ ],
+ "columns": [
+  {
+   "position": 0,
+   "header": "[0] Informação de Estado",
+   "field": "status",
+   "type": "text"
+  },
+  {
+   "position": 1,
+   "header": "[1] Jogador",
+   "field": "name",
+   "type": "text",
+   "required": true
+  },
+  {
+   "position": 2,
+   "header": "[2] Posição",
+   "field": "positions",
+   "type": "position_list"
+  },
+  {
+   "position": 3,
+   "header": "[3] Idade",
+   "field": "age",
+   "type": "int"
+  },
+  {
+   "position": 4,
+   "header": "[4] Opinião do treinador adjunto sobre a capacidade potencial deste jogador",
+   "field": "info.coach_opinion_potential_stars",
+   "type": "float"
+  },
+  {
+   "position": 5,
+   "header": "[5] Valor",
+   "field": "info.valor_raw",
+   "type": "text"
+  },
+  {
+   "position": 6,
+   "header": "[6] Uma combinação da capacidade de um jogador e da sua aptidão para cumprir a função táctica que lhe está a ser pedida.",
+   "field": "info.role_suitability_raw",
+   "type": "text"
+  },
+  {
+   "position": 7,
+   "header": "[7] Condição Física Geral",
+   "field": "info.overall_condition_raw",
+   "type": "text"
+  },
+  {
+   "position": 8,
+   "header": "[8] Ritmo de Jogo",
+   "field": "info.match_sharpness_raw",
+   "type": "text"
+  },
+  {
+   "position": 9,
+   "header": "[9] Moral",
+   "field": "info.morale_raw_col9",
+   "type": "text"
+  },
+  {
+   "position": 10,
+   "header": "[10] Satisfação com o Tempo de Jogo",
+   "field": "info.playing_time_satisfaction",
+   "type": "text"
+  },
+  {
+   "position": 11,
+   "header": "[11] Últimos 5 Jogos",
+   "field": "info.last_5_games_raw",
+   "type": "text"
+  },
+  {
+   "position": 12,
+   "header": "[12] Presenças",
+   "field": "info.appearances_raw",
+   "type": "text"
+  },
+  {
+   "position": 13,
+   "header": "[13] Golos",
+   "field": "stat.goals",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 14,
+   "header": "[14] Assist.",
+   "field": "stat.assists",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 15,
+   "header": "[15] Média de desempenho",
+   "field": "stat.average_rating",
+   "type": "float",
+   "stat_kind": "rating"
+  },
+  {
+   "position": 16,
+   "header": "[16] Cartões Amarelos",
+   "field": "stat.yellow_cards",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 17,
+   "header": "[17] Ver",
+   "field": "stat.ver",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 18,
+   "header": "[18] Eficácia",
+   "field": "info.eficacia",
+   "type": "text"
+  },
+  {
+   "position": 19,
+   "header": "[19] Quanto tempo esteve este jogador afastado por lesões esta época",
+   "field": "info.time_injured_this_season",
+   "type": "text"
+  },
+  {
+   "position": 20,
+   "header": "[20] Minutos",
+   "field": "stat.minutes",
+   "type": "int",
+   "stat_kind": "minutes"
+  },
+  {
+   "position": 21,
+   "header": "[21] Marcação",
+   "field": "attr.marking",
+   "type": "int"
+  },
+  {
+   "position": 22,
+   "header": "[22] Opinião do treinador adjunto sobre o estilo de jogo deste jogador",
+   "field": "info.coach_playing_style_opinion",
+   "type": "text"
+  },
+  {
+   "position": 23,
+   "header": "[23] Contras",
+   "field": "info.weaknesses",
+   "type": "text"
+  },
+  {
+   "position": 24,
+   "header": "[24] Residência",
+   "field": "info.residence",
+   "type": "text"
+  },
+  {
+   "position": 25,
+   "header": "[25] Moral",
+   "field": "info.morale",
+   "type": "text"
+  },
+  {
+   "position": 26,
+   "header": "[26] Satisfação",
+   "field": "info.satisfaction",
+   "type": "text"
+  },
+  {
+   "position": 27,
+   "header": "[27] Nível global de satisfação",
+   "field": "info.overall_satisfaction",
+   "type": "text"
+  },
+  {
+   "position": 28,
+   "header": "[28] Reputação Mundial",
+   "field": "info.world_reputation_stars",
+   "type": "float"
+  },
+  {
+   "position": 29,
+   "header": "[29] Sem golos sofridos",
+   "field": "stat.clean_sheets",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 30,
+   "header": "[30] Classificação média no clube",
+   "field": "stat.average_rating_at_club",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 31,
+   "header": "[31] Média de minutos por golo",
+   "field": "stat.minutes_per_goal",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 32,
+   "header": "[32] Nacionalidade",
+   "field": "nationality",
+   "type": "text"
+  },
+  {
+   "position": 33,
+   "header": "[33] Altura",
+   "field": "height_cm",
+   "type": "float",
+   "suffix_multipliers": {
+    "m": 100
+   }
+  },
+  {
+   "position": 34,
+   "header": "[34] Data de fim do contrato",
+   "field": "contract_expiry",
+   "type": "date",
+   "date_formats": [
+    "%d/%m/%Y"
+   ]
+  },
+  {
+   "position": 35,
+   "header": "[35] Data Nasc.",
+   "field": "date_of_birth",
+   "type": "date",
+   "date_formats": [
+    "%d/%m/%Y"
+   ]
+  },
+  {
+   "position": 36,
+   "header": "[36] Data de Início do Contrato",
+   "field": "info.contract_start",
+   "type": "date",
+   "date_formats": [
+    "%d/%m/%Y"
+   ]
+  },
+  {
+   "position": 37,
+   "header": "[37] Divisão",
+   "field": "competition",
+   "type": "text"
+  },
+  {
+   "position": 38,
+   "header": "[38] Clube",
+   "field": "club",
+   "type": "text"
+  },
+  {
+   "position": 39,
+   "header": "[39] Prós",
+   "field": "info.strengths",
+   "type": "text"
+  },
+  {
+   "position": 40,
+   "header": "[40] Passe",
+   "field": "attr.passing",
+   "type": "int"
+  },
+  {
+   "position": 41,
+   "header": "[41] Técnica",
+   "field": "attr.technique",
+   "type": "int"
+  },
+  {
+   "position": 42,
+   "header": "[42] Desarme",
+   "field": "attr.tackling",
+   "type": "int"
+  },
+  {
+   "position": 43,
+   "header": "[43] Velocidade",
+   "field": "attr.pace",
+   "type": "int"
+  },
+  {
+   "position": 44,
+   "header": "[44] Marcação de Penáltis",
+   "field": "attr.penalty_taking",
+   "type": "int"
+  },
+  {
+   "position": 45,
+   "header": "[45] Lançamentos Longos",
+   "field": "attr.long_throws",
+   "type": "int"
+  },
+  {
+   "position": 46,
+   "header": "[46] Primeiro Toque",
+   "field": "attr.first_touch",
+   "type": "int"
+  },
+  {
+   "position": 47,
+   "header": "[47] Remates de Longe",
+   "field": "attr.long_shots",
+   "type": "int"
+  },
+  {
+   "position": 48,
+   "header": "[48] Cabeceamento",
+   "field": "attr.heading",
+   "type": "int"
+  },
+  {
+   "position": 49,
+   "header": "[49] Livres",
+   "field": "attr.free_kick_taking",
+   "type": "int"
+  },
+  {
+   "position": 50,
+   "header": "[50] Finalização",
+   "field": "attr.finishing",
+   "type": "int"
+  },
+  {
+   "position": 51,
+   "header": "[51] Finta",
+   "field": "attr.dribbling",
+   "type": "int"
+  },
+  {
+   "position": 52,
+   "header": "[52] Cruzamentos",
+   "field": "attr.crossing",
+   "type": "int"
+  },
+  {
+   "position": 53,
+   "header": "[53] Cantos",
+   "field": "attr.corners",
+   "type": "int"
+  },
+  {
+   "position": 54,
+   "header": "[54] Força",
+   "field": "attr.strength",
+   "type": "int"
+  },
+  {
+   "position": 55,
+   "header": "[55] Impulsão",
+   "field": "attr.jumping_reach",
+   "type": "int"
+  },
+  {
+   "position": 56,
+   "header": "[56] Resistência",
+   "field": "attr.stamina",
+   "type": "int"
+  },
+  {
+   "position": 57,
+   "header": "[57] Penáltis Defendidos",
+   "field": "stat.penalties_saved",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 58,
+   "header": "[58] Golos da equipa por 90 minutos",
+   "field": "stat.team_goals_per_90",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 59,
+   "header": "[59] Jogos DS",
+   "field": "info.career_apps_ds",
+   "type": "int"
+  },
+  {
+   "position": 60,
+   "header": "[60] AT League Goals",
+   "field": "info.at_league_goals",
+   "type": "int"
+  },
+  {
+   "position": 61,
+   "header": "[61] AT League Apps",
+   "field": "info.at_league_apps",
+   "type": "int"
+  },
+  {
+   "position": 62,
+   "header": "[62] Golos Esperados (xG)",
+   "field": "stat.xg",
+   "type": "float",
+   "stat_kind": "count"
+  },
+  {
+   "position": 63,
+   "header": "[63] Valor Estimado",
+   "field": "market_value",
+   "type": "money_range",
+   "unit": "EUR",
+   "strip_tokens": [
+    "€"
+   ],
+   "suffix_multipliers": {
+    "M": 1000000,
+    "m": 1000
+   }
+  },
+  {
+   "position": 64,
+   "header": "[64] Golos DS",
+   "field": "info.career_goals_ds",
+   "type": "int"
+  },
+  {
+   "position": 65,
+   "header": "[65] Cabeceamentos Tentados",
+   "field": "stat.headers_attempted",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 66,
+   "header": "[66] Equilíbrio",
+   "field": "attr.balance",
+   "type": "int"
+  },
+  {
+   "position": 67,
+   "header": "[67] Proporção de Penáltis Defendidos",
+   "field": "stat.penalty_save_ratio",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 68,
+   "header": "[68] Defesas por jogo",
+   "field": "stat.saves_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 69,
+   "header": "[69] Golos sofridos pela equipa por 90 minutos",
+   "field": "stat.team_goals_conceded_per_90",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 70,
+   "header": "[70] Golos sofridos pela equipa",
+   "field": "info.team_goals_conceded",
+   "type": "int"
+  },
+  {
+   "position": 71,
+   "header": "[71] Jogos a titular",
+   "field": "stat.starts",
+   "type": "int",
+   "stat_kind": "appearances"
+  },
+  {
+   "position": 72,
+   "header": "[72] Golos da equipa",
+   "field": "info.team_goals",
+   "type": "int"
+  },
+  {
+   "position": 73,
+   "header": "[73] Proporção de penáltis convertidos",
+   "field": "stat.penalty_conversion_ratio",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 74,
+   "header": "[74] Penáltis concretizados",
+   "field": "stat.penalties_scored",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 75,
+   "header": "[75] Pontos por Jogo",
+   "field": "stat.points_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 76,
+   "header": "[76] Agilidade",
+   "field": "attr.agility",
+   "type": "int"
+  },
+  {
+   "position": 77,
+   "header": "[77] Liderança",
+   "field": "attr.leadership",
+   "type": "int"
+  },
+  {
+   "position": 78,
+   "header": "[78] Aptidão Física",
+   "field": "attr.natural_fitness",
+   "type": "int"
+  },
+  {
+   "position": 79,
+   "header": "[79] Índice de Trabalho",
+   "field": "attr.work_rate",
+   "type": "int"
+  },
+  {
+   "position": 80,
+   "header": "[80] Últimos 5 jogos no clube",
+   "field": "stat.last_5_club_games_rating",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 81,
+   "header": "[81] Penáltis Enfrentados",
+   "field": "stat.penalties_faced",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 82,
+   "header": "[82] Penáltis Cobrados",
+   "field": "stat.penalties_taken",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 83,
+   "header": "[83] Golos esperados sem penáltis por 90 minutos",
+   "field": "stat.npxg_per_90",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 84,
+   "header": "[84] Classificação do último jogo",
+   "field": "stat.last_match_rating",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 85,
+   "header": "[85] Golos esperados sem penáltis",
+   "field": "stat.npxg",
+   "type": "float",
+   "stat_kind": "count"
+  },
+  {
+   "position": 86,
+   "header": "[86] Golos por 90 minutos",
+   "field": "stat.goals_per_90",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 87,
+   "header": "[87] Minutos Desde Último Golo Sofrido",
+   "field": "info.minutes_since_last_goal_conceded",
+   "type": "int"
+  },
+  {
+   "position": 88,
+   "header": "[88] Minutos Desde Último Golo",
+   "field": "info.minutes_since_last_goal",
+   "type": "int"
+  },
+  {
+   "position": 89,
+   "header": "[89] Minutos por jogo",
+   "field": "stat.minutes_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 90,
+   "header": "[90] Forma com valor",
+   "field": "stat.form_rating",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 91,
+   "header": "[91] Últimos 5 jogos internacionais",
+   "field": "info.last_5_international_games_raw",
+   "type": "text"
+  },
+  {
+   "position": 92,
+   "header": "[92] Momento de forma internacional",
+   "field": "info.international_form_raw",
+   "type": "text"
+  },
+  {
+   "position": 93,
+   "header": "[93] Aceleração",
+   "field": "attr.acceleration",
+   "type": "int"
+  },
+  {
+   "position": 94,
+   "header": "[94] Derrotas",
+   "field": "info.team_defeats",
+   "type": "int"
+  },
+  {
+   "position": 95,
+   "header": "[95] Vitórias",
+   "field": "info.team_wins",
+   "type": "int"
+  },
+  {
+   "position": 96,
+   "header": "[96] Trabalho de Equipa",
+   "field": "attr.teamwork",
+   "type": "int"
+  },
+  {
+   "position": 97,
+   "header": "[97] Golos Sofridos",
+   "field": "stat.goals_conceded",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 98,
+   "header": "[98] Jogos ausente de seguida",
+   "field": "info.consecutive_games_missed",
+   "type": "int"
+  },
+  {
+   "position": 99,
+   "header": "[99] Visão de Jogo",
+   "field": "attr.vision",
+   "type": "int"
+  },
+  {
+   "position": 100,
+   "header": "[100] Posicionamento",
+   "field": "attr.positioning",
+   "type": "int"
+  },
+  {
+   "position": 101,
+   "header": "[101] Jogos Empatados",
+   "field": "info.team_draws",
+   "type": "int"
+  },
+  {
+   "position": 102,
+   "header": "[102] Faltas Cometidas",
+   "field": "stat.fouls_committed",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 103,
+   "header": "[103] Bravura",
+   "field": "attr.bravery",
+   "type": "int"
+  },
+  {
+   "position": 104,
+   "header": "[104] Imprevisibilidade",
+   "field": "attr.flair",
+   "type": "int"
+  },
+  {
+   "position": 105,
+   "header": "[105] Determinação",
+   "field": "attr.determination",
+   "type": "int"
+  },
+  {
+   "position": 106,
+   "header": "[106] Faltas Contra",
+   "field": "stat.fouls_against",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 107,
+   "header": "[107] Decisões",
+   "field": "attr.decisions",
+   "type": "int"
+  },
+  {
+   "position": 108,
+   "header": "[108] Momento de forma do clube",
+   "field": "info.club_form_raw",
+   "type": "text"
+  },
+  {
+   "position": 109,
+   "header": "[109] Golos Esperados (xG) por 90 minutos",
+   "field": "stat.xg_per_90",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 110,
+   "header": "[110] Golos Esperados Acima do Previsto",
+   "field": "stat.xg_overperformance",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 111,
+   "header": "[111] Assistências esperadas por 90 minutos",
+   "field": "stat.xa_per_90",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 112,
+   "header": "[112] Desarmes tentados",
+   "field": "stat.tackles_attempted",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 113,
+   "header": "[113] Passes decisivos por jogo",
+   "field": "stat.key_passes_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 114,
+   "header": "[114] Lesão Recorrente",
+   "field": "info.recurring_injury",
+   "type": "text"
+  },
+  {
+   "position": 115,
+   "header": "[115] Percentagem de passes concluídos",
+   "field": "stat.pass_completion_pct",
+   "type": "percent",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 116,
+   "header": "[116] RM",
+   "field": "info.rm",
+   "type": "int"
+  },
+  {
+   "position": 117,
+   "header": "[117] Pts LT",
+   "field": "info.pts_lt",
+   "type": "int"
+  },
+  {
+   "position": 118,
+   "header": "[118] Remates Bloqueados a Defende por jogo",
+   "field": "stat.shots_blocked_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 119,
+   "header": "[119] Ambição",
+   "field": "attr.ambition",
+   "type": "int"
+  },
+  {
+   "position": 120,
+   "header": "[120] Versatilidade",
+   "field": "attr.versatility",
+   "type": "int"
+  },
+  {
+   "position": 121,
+   "header": "[121] Intercepções",
+   "field": "stat.interceptions",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 122,
+   "header": "[122] Temperamento",
+   "field": "attr.temperament",
+   "type": "int"
+  },
+  {
+   "position": 123,
+   "header": "[123] Controvérsia",
+   "field": "attr.controversy",
+   "type": "int"
+  },
+  {
+   "position": 124,
+   "header": "[124] Desportivismo",
+   "field": "attr.sportsmanship",
+   "type": "int"
+  },
+  {
+   "position": 125,
+   "header": "[125] C.A.",
+   "field": "info.current_ability",
+   "type": "int"
+  },
+  {
+   "position": 126,
+   "header": "[126] Profissionalismo",
+   "field": "attr.professionalism",
+   "type": "int"
+  },
+  {
+   "position": 127,
+   "header": "[127] R.A.",
+   "field": "info.ra",
+   "type": "int"
+  },
+  {
+   "position": 128,
+   "header": "[128] Consistência",
+   "field": "attr.consistency",
+   "type": "int"
+  },
+  {
+   "position": 129,
+   "header": "[129] C.P.",
+   "field": "info.potential_ability",
+   "type": "int"
+  },
+  {
+   "position": 130,
+   "header": "[130] Pressão",
+   "field": "attr.pressure",
+   "type": "int"
+  },
+  {
+   "position": 131,
+   "header": "[131] É newgen",
+   "field": "info.is_newgen",
+   "type": "bool",
+   "true_tokens": [
+    "Sim"
+   ],
+   "false_tokens": [
+    "Não"
+   ]
+  },
+  {
+   "position": 132,
+   "header": "[132] Lealdade",
+   "field": "attr.loyalty",
+   "type": "int"
+  },
+  {
+   "position": 133,
+   "header": "[133] Propensão a Lesões",
+   "field": "attr.injury_proneness",
+   "type": "int"
+  },
+  {
+   "position": 134,
+   "header": "[134] Jogos Importantes",
+   "field": "attr.important_matches",
+   "type": "int"
+  },
+  {
+   "position": 135,
+   "header": "[135] Reputação no seu País",
+   "field": "info.home_reputation",
+   "type": "int"
+  },
+  {
+   "position": 136,
+   "header": "[136] Jogo Sujo",
+   "field": "attr.dirtiness",
+   "type": "int"
+  },
+  {
+   "position": 137,
+   "header": "[137] Movimentos de Pressão bem sucedidos por 90 minutos",
+   "field": "stat.pressures_completed_per_90",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 138,
+   "header": "[138] Preço exigido",
+   "field": "asking_price",
+   "type": "money",
+   "unit": "EUR",
+   "strip_tokens": [
+    "€"
+   ],
+   "suffix_multipliers": {
+    "M": 1000000,
+    "m": 1000
+   }
+  },
+  {
+   "position": 139,
+   "header": "[139] Intercepções por jogo",
+   "field": "stat.interceptions_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 140,
+   "header": "[140] Remates Bloqueados",
+   "field": "stat.shots_blocked",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 141,
+   "header": "[141] Adaptabilidade",
+   "field": "attr.adaptability",
+   "type": "int"
+  },
+  {
+   "position": 142,
+   "header": "[142] Alívios por jogo",
+   "field": "stat.clearances_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 143,
+   "header": "[143] Passes decisivos em jogo aberto por jogo",
+   "field": "stat.open_play_key_passes_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 144,
+   "header": "[144] Conquistas de posse da bola por jogo",
+   "field": "stat.possession_won_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 145,
+   "header": "[145] Alívios",
+   "field": "stat.clearances",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 146,
+   "header": "[146] Desarmes Decisivos",
+   "field": "stat.key_tackles",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 147,
+   "header": "[147] Desarmes decisivos por jogo",
+   "field": "stat.key_tackles_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 148,
+   "header": "[148] Pressões concluídas",
+   "field": "stat.pressures_completed",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 149,
+   "header": "[149] Bloqueios por 90 minutos",
+   "field": "stat.blocks_per_90",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 150,
+   "header": "[150] Pressões Tentadas",
+   "field": "stat.pressures_attempted",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 151,
+   "header": "[151] Movimentos de Pressão tentados por 90 minutos",
+   "field": "stat.pressures_attempted_per_90",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 152,
+   "header": "[152] Bloqueios",
+   "field": "stat.blocks",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 153,
+   "header": "[153] Desarmes conseguidos",
+   "field": "stat.tackles_won",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 154,
+   "header": "[154] Percentagem de desarmes conseguidos",
+   "field": "stat.tackle_success_pct",
+   "type": "percent",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 155,
+   "header": "[155] Desarmes conseguidos por jogo",
+   "field": "stat.tackles_won_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 156,
+   "header": "[156] Remates à baliza",
+   "field": "stat.shots_on_target",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 157,
+   "header": "[157] Remates de fora da área em cada 90 minutes",
+   "field": "stat.long_shots_per_90",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 158,
+   "header": "[158] Remates em livres",
+   "field": "stat.free_kick_shots",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 159,
+   "header": "[159] Remates",
+   "field": "stat.shots",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 160,
+   "header": "[160] Golos marcados de fora da área",
+   "field": "stat.goals_outside_box",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 161,
+   "header": "[161] Golos esperados por remate",
+   "field": "stat.xg_per_shot",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 162,
+   "header": "[162] Golos sofridos por 90 minutos",
+   "field": "stat.goals_conceded_per_90",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 163,
+   "header": "[163] Oportunidades Claras de Golo criadas",
+   "field": "stat.clear_cut_chances_created",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 164,
+   "header": "[164] Remates por 90 minutos",
+   "field": "stat.shots_per_90",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 165,
+   "header": "[165] Remates à baliza por jogo",
+   "field": "stat.shots_on_target_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 166,
+   "header": "[166] Percentagem de remates à baliza",
+   "field": "stat.shots_on_target_pct",
+   "type": "percent",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 167,
+   "header": "[167] Bolas defendidas",
+   "field": "stat.saves_parried",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 168,
+   "header": "[168] Bolas agarradas",
+   "field": "stat.saves_held",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 169,
+   "header": "[169] Percentagem de defesas",
+   "field": "stat.save_pct",
+   "type": "percent",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 170,
+   "header": "[170] Taxa de Conversão (%)",
+   "field": "stat.conversion_rate_pct",
+   "type": "percent",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 171,
+   "header": "[171] Percentagem de Defesas Prevista",
+   "field": "stat.expected_save_pct",
+   "type": "percent",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 172,
+   "header": "[172] Golos esperados evitados por 90 minutos",
+   "field": "stat.xg_prevented_per_90",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 173,
+   "header": "[173] Golos Esperados Defendidos",
+   "field": "stat.xg_saved",
+   "type": "float",
+   "stat_kind": "count"
+  },
+  {
+   "position": 174,
+   "header": "[174] Assistências esperadas",
+   "field": "stat.xa",
+   "type": "float",
+   "stat_kind": "count"
+  },
+  {
+   "position": 175,
+   "header": "[175] Sprints de alta intensidade em cada 90",
+   "field": "stat.sprints_per_90",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 176,
+   "header": "[176] Defesas com Ponta dos Dedos",
+   "field": "stat.saves_tipped",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 177,
+   "header": "[177] Passes tentados por jogo",
+   "field": "stat.passes_attempted_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 178,
+   "header": "[178] Passes Decisivos",
+   "field": "stat.key_passes",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 179,
+   "header": "[179] Assistências por 90 minutos",
+   "field": "stat.assists_per_90",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 180,
+   "header": "[180] Passes Progressivos",
+   "field": "stat.progressive_passes",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 181,
+   "header": "[181] Passes tentados",
+   "field": "stat.passes_attempted",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 182,
+   "header": "[182] Oportunidades criadas por jogo",
+   "field": "stat.chances_created_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 183,
+   "header": "[183] Passes em progressão por jogo",
+   "field": "stat.progressive_passes_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 184,
+   "header": "[184] Concentração",
+   "field": "attr.concentration",
+   "type": "int"
+  },
+  {
+   "position": 185,
+   "header": "[185] Compostura",
+   "field": "attr.composure",
+   "type": "int"
+  },
+  {
+   "position": 186,
+   "header": "[186] Perdas de posse da bola por jogo",
+   "field": "stat.possession_lost_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 187,
+   "header": "[187] Passes concluídos por jogo",
+   "field": "stat.passes_completed_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 188,
+   "header": "[188] Passes Completados",
+   "field": "stat.passes_completed",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 189,
+   "header": "[189] Erros que deram em Golo",
+   "field": "stat.errors_leading_to_goal",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 190,
+   "header": "[190] Foras-de-jogo",
+   "field": "stat.offsides",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 191,
+   "header": "[191] Cruzamentos tentados em jogo aberto por jogo",
+   "field": "stat.open_play_crosses_attempted_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 192,
+   "header": "[192] Antecipação",
+   "field": "attr.anticipation",
+   "type": "int"
+  },
+  {
+   "position": 193,
+   "header": "[193] Agressividade",
+   "field": "attr.aggression",
+   "type": "int"
+  },
+  {
+   "position": 194,
+   "header": "[194] Fintas em 90",
+   "field": "stat.dribbles_per_90",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 195,
+   "header": "[195] Cruzamentos Concluídos",
+   "field": "stat.crosses_completed",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 196,
+   "header": "[196] Cruzamentos concluídos por jogo",
+   "field": "stat.crosses_completed_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 197,
+   "header": "[197] Distância Percorrida",
+   "field": "stat.distance_km",
+   "type": "float",
+   "stat_kind": "count",
+   "unit": "km",
+   "suffix_multipliers": {
+    "km": 1
+   }
+  },
+  {
+   "position": 198,
+   "header": "[198] Fintas",
+   "field": "stat.dribbles",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 199,
+   "header": "[199] Distância percorrida em cada 90 minutos",
+   "field": "stat.distance_per_90_km",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 200,
+   "header": "[200] Lançamentos",
+   "field": "attr.throwing",
+   "type": "int"
+  },
+  {
+   "position": 201,
+   "header": "[201] Sem sofrer golos por 90 minutos",
+   "field": "stat.clean_sheets_per_90",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 202,
+   "header": "[202] Cruzamentos concluídos em jogo aberto",
+   "field": "stat.open_play_crosses_completed",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 203,
+   "header": "[203] Cruzamentos concluídos em jogo aberto por jogo",
+   "field": "stat.open_play_crosses_completed_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 204,
+   "header": "[204] Cruzamentos tentados por jogo",
+   "field": "stat.crosses_attempted_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 205,
+   "header": "[205] Cruzamentos Tentados em Jogo Aberto",
+   "field": "stat.open_play_crosses_attempted",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 206,
+   "header": "[206] Cruzamentos Tentados",
+   "field": "stat.crosses_attempted",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 207,
+   "header": "[207] Cabeceamentos decisivos por jogo",
+   "field": "stat.key_headers_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 208,
+   "header": "[208] Proporção de cruzamentos concluídos",
+   "field": "stat.cross_completion_pct",
+   "type": "percent",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 209,
+   "header": "[209] Melhor Jogador em Campo",
+   "field": "stat.player_of_the_match",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 210,
+   "header": "[210] Percentagem de Cabeceamentos Ganhos",
+   "field": "stat.header_win_pct",
+   "type": "percent",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 211,
+   "header": "[211] Percentagem de cruzamentos concluídos em jogo aberto",
+   "field": "stat.open_play_cross_completion_pct",
+   "type": "percent",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 212,
+   "header": "[212] (Tendência) para Saídas da Baliza",
+   "field": "attr.rushing_out",
+   "type": "int"
+  },
+  {
+   "position": 213,
+   "header": "[213] Reflexos",
+   "field": "attr.reflexes",
+   "type": "int"
+  },
+  {
+   "position": 214,
+   "header": "[214] Proporção de vitórias",
+   "field": "stat.win_pct",
+   "type": "percent",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 215,
+   "header": "[215] Cabeceamentos Ganhos",
+   "field": "stat.headers_won",
+   "type": "int",
+   "stat_kind": "count"
+  },
+  {
+   "position": 216,
+   "header": "[216] Cabeceamentos ganhos por jogo",
+   "field": "stat.headers_won_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 217,
+   "header": "[217] Um Para Um",
+   "field": "attr.one_on_ones",
+   "type": "int"
+  },
+  {
+   "position": 218,
+   "header": "[218] Saídas a Punhos",
+   "field": "attr.punching",
+   "type": "int"
+  },
+  {
+   "position": 219,
+   "header": "[219] Carga de Jogo",
+   "field": "info.match_load",
+   "type": "text"
+  },
+  {
+   "position": 220,
+   "header": "[220] Pontapé",
+   "field": "attr.kicking",
+   "type": "int"
+  },
+  {
+   "position": 221,
+   "header": "[221] Jogo de Mãos",
+   "field": "attr.handling",
+   "type": "int"
+  },
+  {
+   "position": 222,
+   "header": "[222] Cabeceamentos perdidos por jogo",
+   "field": "stat.headers_lost_per_game",
+   "type": "float",
+   "stat_kind": "rate"
+  },
+  {
+   "position": 223,
+   "header": "[223] Carga de treino",
+   "field": "info.training_load",
+   "type": "text"
+  },
+  {
+   "position": 224,
+   "header": "[224] Excentricidade",
+   "field": "attr.eccentricity",
+   "type": "int"
+  },
+  {
+   "position": 225,
+   "header": "[225] Comunicação",
+   "field": "attr.communication",
+   "type": "int"
+  },
+  {
+   "position": 226,
+   "header": "[226] Comando de Área",
+   "field": "attr.command_of_area",
+   "type": "int"
+  },
+  {
+   "position": 227,
+   "header": "[227] Alcance Aéreo",
+   "field": "attr.aerial_reach",
+   "type": "int"
+  }
+ ],
+ "identity": {
+  "strategy": "composite",
+  "fields": [
+   "name",
+   "date_of_birth"
+  ]
+ },
+ "missing_tokens": [
+  "",
+  "-",
+  "N/D"
+ ],
+ "decimal_separator": ",",
+ "thousands_separator": "",
+ "position_parser": "fm_notation_pt"
+}

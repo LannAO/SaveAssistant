@@ -11,8 +11,10 @@ imported / rejected / queued_for_review, and the report says which and why.
 
 from __future__ import annotations
 
+import json
 from collections import Counter
 from datetime import date
+from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -62,6 +64,28 @@ def create_mapping(session: Session, definition: dict) -> SchemaMapping:
     session.add(mapping)
     session.flush()
     return mapping
+
+
+BUILTIN_DIR = Path(__file__).resolve().parent / "builtin_mappings"
+
+
+def builtin_definitions() -> list[dict]:
+    """Mappings shipped with the app, each written from a real export."""
+    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(BUILTIN_DIR.glob("*.json"))]
+
+
+def ensure_builtin_mappings(session: Session) -> list[SchemaMapping]:
+    """Install the shipped mappings. Idempotent: a mapping whose exact
+    definition is already stored (any version) is left alone; a changed
+    definition becomes a new active version, older versions stay in history."""
+    created = []
+    for definition in builtin_definitions():
+        normalized = MappingDefinition.model_validate(definition).model_dump(mode="json")
+        stored = session.scalars(select(SchemaMapping).where(SchemaMapping.name == normalized["name"]))
+        if any(m.definition == normalized for m in stored):
+            continue
+        created.append(create_mapping(session, definition))
+    return created
 
 
 def list_mappings(session: Session, active_only: bool = False) -> list[SchemaMapping]:
