@@ -1,0 +1,6 @@
+# Python dependencies of the web preview function (api/index.py) on Vercel.
+fastapi>=0.115
+python-multipart>=0.0.9
+sqlalchemy>=2.0
+alembic>=1.13
+pydantic>=2.7
