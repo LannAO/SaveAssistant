@@ -4,6 +4,7 @@ import { ErrorBox, Loading } from "./components/ui";
 import { desktopInfo, type DesktopInfo } from "./desktop";
 import { LANGS, getLang, setLang, t, type Lang } from "./i18n";
 import Saves from "./pages/Saves";
+import UpdateBanner from "./components/UpdateBanner";
 
 const Assistant = lazy(() => import("./pages/Assistant"));
 const Club = lazy(() => import("./pages/Club"));
@@ -128,5 +129,5 @@ function DesktopNote() {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-screen">{children}</div>;
+  return <div className="min-h-screen">{children}<UpdateBanner /></div>;
 }

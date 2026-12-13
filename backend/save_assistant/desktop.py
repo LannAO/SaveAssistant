@@ -33,9 +33,11 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from save_assistant import __version__
+
 APP = "SaveAssistant"
 TITLE = "Save Assistant"
-VERSION = "0.1.0"
+VERSION = __version__
 # A fixed port keeps the interface's origin stable between launches, so its
 # saved preferences (language, last save) persist. Another free port is used
 # when it is taken.
@@ -143,6 +145,32 @@ class Bridge:
     def app_info(self) -> dict:
         return {"app": TITLE, "version": VERSION, "desktop": True,
                 "data_folder": str(self._db.parent), "platform": sys.platform}
+
+    def check_update(self) -> dict:
+        """Latest published version vs this one (see updater.py)."""
+        from save_assistant import updater
+
+        return updater.check()
+
+    def install_update(self, asset_url: str) -> dict:
+        """Download the new version, hand over to the swap script and close."""
+        from save_assistant import updater
+
+        try:
+            updater.install(asset_url)
+        except Exception as exc:
+            return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+        if self._window is not None:
+            threading.Timer(0.5, self._window.destroy).start()
+        return {"ok": True}
+
+    def open_url(self, url: str) -> bool:
+        """Open a web page in the system browser (release notes, downloads)."""
+        if not url.startswith("https://github.com/"):
+            return False
+        import webbrowser
+
+        return webbrowser.open(url)
 
     def choose_folder(self, start: str = "") -> str | None:
         """Native folder picker; returns the chosen path or None."""

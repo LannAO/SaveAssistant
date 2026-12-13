@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from save_assistant import __version__
 from save_assistant.api.desktop_token import DesktopTokenMiddleware
 from save_assistant.api.routers import (
     assistant,
@@ -47,7 +48,7 @@ def create_app(settings: Settings | None = None, *, provider=None) -> FastAPI:
     settings = settings or Settings.from_env()
     engine = make_engine(settings.database_url)
     run_migrations(engine)
-    app = FastAPI(title="Save Assistant", version="0.1.0")
+    app = FastAPI(title="Save Assistant", version=__version__)
     app.state.settings = settings
     app.state.engine = engine
     app.state.session_factory = make_session_factory(engine)
