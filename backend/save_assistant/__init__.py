@@ -1,5 +1,5 @@
 """Save Assistant."""
 
-# The single source of the app version. A release is cut by tagging v<version>
-# (see CHANGELOG.md and .github/workflows/desktop.yml).
+# The single source of the app version. Raising it on main (with a
+# CHANGELOG.md section) publishes release v<version>; see .github/workflows/desktop.yml.
 __version__ = "0.2.0"

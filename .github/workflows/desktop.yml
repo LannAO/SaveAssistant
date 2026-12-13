@@ -1,8 +1,9 @@
 # Builds and smoke-tests the desktop executables (Windows and macOS) on every
-# push (downloadable from the run's artifacts). Nothing is published from main:
-# a release is cut only by pushing a version tag (v<version>, matching
-# backend/save_assistant/__init__.py). The release notes are that version's
-# section of CHANGELOG.md. Installed apps find the release and offer to update.
+# push (downloadable from the run's artifacts). A release is published only
+# when main carries a version that has no release yet: bumping __version__ in
+# backend/save_assistant/__init__.py (with its CHANGELOG.md section) cuts
+# v<version>; ordinary merges publish nothing. Pushing a v<version> tag works
+# too. Installed apps find the release and offer to update.
 name: desktop
 
 on:
@@ -69,7 +70,7 @@ jobs:
           path: out/${{ matrix.asset }}
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -77,21 +78,35 @@ jobs:
       - name: Tag must match the app version
         run: |
           version=$(python3 -c "import re;print(re.search(r'__version__ = \"(.+?)\"', open('backend/save_assistant/__init__.py').read())[1])")
-          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != v$version"; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != v$version"; exit 1; }
+          fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Skip when this version is already released
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "v$VERSION already released; nothing to publish."; echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Release notes from CHANGELOG.md
+        if: steps.exists.outputs.skip != 'true'
         run: |
           awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
           test -s notes.md || { echo "CHANGELOG.md has no section for $VERSION"; exit 1; }
           cat notes.md
       - uses: actions/download-artifact@v4
+        if: steps.exists.outputs.skip != 'true'
         with: { path: assets, merge-multiple: true }
       - name: Publish
+        if: steps.exists.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create "$GITHUB_REF_NAME" assets/* --verify-tag --latest \
+          gh release create "v$VERSION" assets/* --target "$GITHUB_SHA" --latest \
             --title "Save Assistant $VERSION" --notes-file notes.md
           # Fixed download link that always holds the newest version.
           gh release delete desktop-latest --cleanup-tag --yes || true

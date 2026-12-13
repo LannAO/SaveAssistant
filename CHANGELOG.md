@@ -2,8 +2,9 @@
 
 Each version's section becomes the notes of its release and is shown in the
 app's update notice. Write it for the person using the app, in Portuguese.
-A release is cut by setting `__version__` in `backend/save_assistant/__init__.py`,
-adding its section here and pushing the tag `v<version>`.
+A release is cut by raising `__version__` in `backend/save_assistant/__init__.py`
+and adding its section here; when that reaches `main`, the workflow publishes
+`v<version>`. Merges that keep the version publish nothing.
 
 ## [0.2.0]
 - **Atualização automática:** o app avisa quando houver versão nova, mostra o que mudou e se atualiza com um clique, sem precisar baixar nada pelo site. Seus saves são mantidos.
