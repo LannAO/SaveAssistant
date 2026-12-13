@@ -65,6 +65,9 @@ def to_number(text: str, spec: ColumnSpec, m: MappingDefinition, *, integer: boo
         value = float(t) * mult
     except ValueError as exc:
         raise ValueError_("not_a_number", tr("'{text}' is not a number", text=text)) from exc
+    if mult != 1.0:
+        # "1.90" x 100 must give 190, not 189.99999999999997
+        value = round(value, 9)
     if integer:
         if value != int(value):
             raise ValueError_("not_an_integer", tr("'{text}' is not an integer", text=text))

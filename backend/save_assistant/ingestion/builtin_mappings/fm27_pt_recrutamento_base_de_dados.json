@@ -1,0 +1,27 @@
+{
+  "name": "fm27-pt-recrutamento-base-de-dados",
+  "description": "FM27 (Portuguese) recruitment view 'Base de dados de jogadores', CSV export. Header line does not describe the columns: they are read by position (see docs/data/schemas/fm27-pt-recrutamento-base-de-dados.md).",
+  "source_notes": "Real export recrutamento_base_de_dados_de_jogadores_export_20261212_193507.csv supplied by the user on 2026-12-12. UTF-8, ';' delimiter, CRLF, decimal comma.",
+  "header_mode": "by_position",
+  "file_header": ["Recomendação", "Salário", "Valor Estimado", "Eficácia", "Opinião do treinador adjunto sobre o valor potencial deste jogador", "Opinião do treinador adjunto sobre o valor actual deste jogador", "Idade", "Posição", "Clube", "Nação", "Jogador", "Informação de Estado", "Col13"],
+  "columns": [
+    {"position": 0, "header": "Informação de Estado", "field": "status", "type": "text"},
+    {"position": 1, "header": "Jogador", "field": "name", "type": "text", "required": true},
+    {"position": 2, "header": "Nação", "field": "nationality", "type": "text"},
+    {"position": 3, "header": "Clube", "field": "club", "type": "text"},
+    {"position": 4, "header": "Posição", "field": "positions", "type": "position_list"},
+    {"position": 5, "header": "Idade", "field": "age", "type": "int"},
+    {"position": 6, "header": "Opinião do treinador adjunto sobre o valor actual", "field": "info.coach_opinion_current_stars", "type": "float"},
+    {"position": 7, "header": "Opinião do treinador adjunto sobre o valor potencial", "field": "info.coach_opinion_potential_stars", "type": "float"},
+    {"position": 8, "header": "Eficácia", "field": "info.eficacia", "type": "text"},
+    {"position": 9, "header": "Valor Estimado", "field": "market_value", "type": "money_range", "unit": "EUR", "strip_tokens": ["€"], "suffix_multipliers": {"M": 1000000, "m": 1000}},
+    {"position": 10, "header": "Salário", "field": "wage", "type": "money_range", "unit": "EUR per week", "strip_tokens": ["€", "p/s"], "suffix_multipliers": {"M": 1000000, "m": 1000}},
+    {"position": 11, "header": "Recomendação", "field": "info.recomendacao", "type": "int"},
+    {"position": 12, "header": "Nível de conhecimento (sem nome no export: Col13)", "field": "info.scout_knowledge", "type": "text"}
+  ],
+  "identity": {"strategy": "composite", "fields": ["name", "nationality"]},
+  "missing_tokens": ["", "-", "N/D"],
+  "decimal_separator": ",",
+  "thousands_separator": "",
+  "position_parser": "fm_notation_pt"
+}

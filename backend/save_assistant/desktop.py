@@ -197,10 +197,14 @@ def main(argv: list[str] | None = None) -> int:
         denied = request(f"{base}/api/saves")[0]
         allowed = request(f"{base}/api/saves", token)[0]
         page = request(f"{base}/", token)[1].decode("utf-8", "replace")
+        # the mappings shipped inside the executable must be installed
+        mappings = request(f"{base}/api/mappings", token)[1].decode("utf-8", "replace")
+        builtin = "fm27-pt-plantel-equipa-principal" in mappings
         server.should_exit = True
         thread.join(10)
-        ok = denied == 403 and allowed == 200 and '<div id="root">' in page
-        print("smoke", "ok" if ok else "failed", {"without_token": denied, "with_token": allowed}, "database:", db)
+        ok = denied == 403 and allowed == 200 and '<div id="root">' in page and builtin
+        print("smoke", "ok" if ok else "failed",
+              {"without_token": denied, "with_token": allowed, "builtin_mappings": builtin}, "database:", db)
         return 0 if ok else 1
 
     if args.browser:
