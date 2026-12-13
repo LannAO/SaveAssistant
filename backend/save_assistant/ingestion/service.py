@@ -345,6 +345,29 @@ def apply(
     return batch
 
 
+def quick_import(
+    session: Session, save_id: str, *, filename: str, content: bytes, max_bytes: int,
+    game_date: date, scope: str | None = None,
+) -> tuple[ImportBatch, bool]:
+    """One step: recognise the file by its header, take the scope the format
+    declares (unless the user chose one), and apply it when exactly one
+    mapping fits. Otherwise the batch stays profiled for manual mapping."""
+    require_save(session, save_id)
+    if scope is None:
+        table = files.read_table(files.decode(content).text)
+        found = matching_mappings(session, table.header)
+        scopes = {MappingDefinition.model_validate(m.definition).default_scope for m in found}
+        if len(found) == 1 and None not in scopes:
+            scope = scopes.pop()
+        else:
+            raise ValidationFailed(tr("This file's format is not recognised automatically: choose what it contains (own squad, scouting or other)."))
+    batch, dup = receive(session, save_id, filename=filename, content=content, scope=scope,
+                         max_bytes=max_bytes, game_date=game_date)
+    if batch.status == "profiled" and len(batch.report.get("candidate_mappings", [])) == 1:
+        batch = apply(session, save_id, batch.id, game_date=game_date)
+    return batch, dup
+
+
 # ------------------------------------------------------------ identity review
 
 

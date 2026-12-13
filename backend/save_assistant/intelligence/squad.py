@@ -51,6 +51,12 @@ def _row(snap: PlayerSnapshot, name: str, mins_field: str | None, cfg: Analytics
         "contract_expiry": d.get("contract_expiry"),
         "days_to_contract_expiry": days_between(snap.game_date.isoformat(), d.get("contract_expiry")),
         "minutes": minutes,
+        "nationality": d.get("nationality"),
+        "status": d.get("status"),
+        "date_of_birth": d.get("date_of_birth"),
+        # Every attribute, informational column and statistic as exported
+        # (statistics are raw totals or rates, never re-normalised here).
+        "fields": {k: v for k, v in d.items() if k.startswith(("attr.", "info.", "stat."))},
         "sample": reliability_band(
             minutes, cfg.reliability_low_below_minutes, cfg.reliability_high_from_minutes
         ),
@@ -87,6 +93,23 @@ def squad_overview(session: Session, save_id: str, cfg: AnalyticsDefaults) -> di
         },
         "methodology": {"squad": M.SQUAD, "reliability": M.RELIABILITY},
     }
+
+
+def field_labels(session: Session, save_id: str) -> dict[str, str]:
+    import re
+
+    from sqlalchemy import select
+
+    from save_assistant.persistence.models import ImportBatch, SchemaMapping
+
+    q = (select(SchemaMapping).join(ImportBatch, ImportBatch.mapping_id == SchemaMapping.id)
+         .where(ImportBatch.save_id == save_id).order_by(ImportBatch.created_at.desc()))
+    labels: dict[str, str] = {}
+    for mapping in session.scalars(q):
+        for col in mapping.definition["columns"]:
+            text = re.sub(r"^\[\d+\]\s*", "", col["header"])
+            labels.setdefault(col["field"], text)
+    return labels
 
 
 def positional_depth(session: Session, save_id: str, requirements: dict | None) -> dict:

@@ -8,7 +8,7 @@ from save_assistant.analytics import confidence as C
 from save_assistant.analytics.methodology import ALL
 from save_assistant.api.deps import get_session, get_settings
 from save_assistant.core.config import Settings
-from save_assistant.intelligence import competition, players, recruitment, squad, tactics
+from save_assistant.intelligence import competition, players, recruitment, scouting, squad, tactics
 from save_assistant.memory import consistency, documents
 from save_assistant.persistence.repo import require_save
 
@@ -28,6 +28,37 @@ def methodology(settings: Settings = Depends(get_settings)):
 def squad_overview(save_id: str, session: Session = Depends(get_session), settings: Settings = Depends(get_settings)):
     require_save(session, save_id)
     return squad.squad_overview(session, save_id, _cfg(settings))
+
+
+@router.get("/saves/{save_id}/scouting")
+def scouting_list(save_id: str, session: Session = Depends(get_session)):
+    require_save(session, save_id)
+    return scouting.scouting_list(session, save_id)
+
+
+class MarkIn(BaseModel):
+    status: str
+    note: str | None = None
+
+
+@router.post("/saves/{save_id}/scouting/{player_id}/mark")
+def scouting_mark(save_id: str, player_id: str, body: MarkIn, session: Session = Depends(get_session)):
+    require_save(session, save_id)
+    return scouting.set_mark(session, save_id, player_id, body.status, body.note)
+
+
+@router.get("/saves/{save_id}/scouting/{player_id}/marks")
+def scouting_mark_history(save_id: str, player_id: str, session: Session = Depends(get_session)):
+    require_save(session, save_id)
+    return scouting.mark_history(session, save_id, player_id)
+
+
+@router.get("/saves/{save_id}/field-labels")
+def field_labels(save_id: str, session: Session = Depends(get_session)):
+    """Field -> the column name in the user's own export (from the mappings
+    that produced this save's data), so the interface can show FM's words."""
+    require_save(session, save_id)
+    return squad.field_labels(session, save_id)
 
 
 @router.get("/saves/{save_id}/squad/depth")

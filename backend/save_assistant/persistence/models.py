@@ -380,6 +380,25 @@ class PriorityEvent(Base):
     created_at: Mapped[datetime] = _created()
 
 
+# ---------------------------------------------------------------------- scouting
+
+
+class ScoutingMark(Base):
+    """The user's label for a player on the scouting list (target / watch /
+    discarded / cleared) with an optional note. Append-only: the current
+    label is the latest row; earlier rows are the history."""
+
+    __tablename__ = "scouting_marks"
+    __table_args__ = (Index("ix_scouting_marks_save_player", "save_id", "player_id", "created_at"),)
+
+    id: Mapped[str] = _id()
+    save_id: Mapped[str] = _save_fk()
+    player_id: Mapped[str] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False)
+    note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = _created()
+
+
 # --------------------------------------------------------------------- assistant
 
 

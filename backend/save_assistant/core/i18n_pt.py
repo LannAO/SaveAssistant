@@ -136,4 +136,7 @@ PT: dict[str, str] = {
     'value missing': 'valor ausente',
     'comparison pool too small ({n} < {min})': 'grupo de comparação pequeno demais ({n} < {min})',
     'No evidence factors were provided.': 'Nenhum fator de evidência foi informado.',
+    'Star ratings are the staff opinion exactly as exported; the comparison with your squad uses only the potential opinion, the one present in both exports.': 'As estrelas são a opinião da comissão técnica exatamente como exportada; a comparação com o seu elenco usa só a opinião de potencial, a única presente nos dois exports.',
+    'No overall score: filter and sort by the columns you care about.': 'Sem nota geral: filtre e ordene pelas colunas que importam para você.',
+    "This file's format is not recognised automatically: choose what it contains (own squad, scouting or other).": 'O formato deste arquivo não foi reconhecido automaticamente: escolha o que ele contém (elenco próprio, observação ou outro).',
 }
