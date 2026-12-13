@@ -1,10 +1,14 @@
-# Builds the double-click desktop executables (Windows and macOS) on every
-# push (downloadable from the run's artifacts) and, on
-# main, publishes them in the "desktop-latest" release.
+# Builds and smoke-tests the desktop executables (Windows and macOS) on every
+# push (downloadable from the run's artifacts). Nothing is published from main:
+# a release is cut only by pushing a version tag (v<version>, matching
+# backend/save_assistant/__init__.py). The release notes are that version's
+# section of CHANGELOG.md. Installed apps find the release and offer to update.
 name: desktop
 
 on:
   push:
+    branches: ["**"]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -65,19 +69,32 @@ jobs:
           path: out/${{ matrix.asset }}
 
   release:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - name: Tag must match the app version
+        run: |
+          version=$(python3 -c "import re;print(re.search(r'__version__ = \"(.+?)\"', open('backend/save_assistant/__init__.py').read())[1])")
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != v$version"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "CHANGELOG.md has no section for $VERSION"; exit 1; }
+          cat notes.md
       - uses: actions/download-artifact@v4
         with: { path: assets, merge-multiple: true }
-      - name: Publish desktop-latest
+      - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          gh release create "$GITHUB_REF_NAME" assets/* --verify-tag --latest \
+            --title "Save Assistant $VERSION" --notes-file notes.md
+          # Fixed download link that always holds the newest version.
           gh release delete desktop-latest --cleanup-tag --yes || true
-          gh release create desktop-latest assets/* \
-            --target "$GITHUB_SHA" --latest \
-            --title "Save Assistant (versão para computador)" \
-            --notes "Baixe o arquivo do seu sistema e abra com dois cliques. Windows: SaveAssistant-Windows.exe. Mac: SaveAssistant-macOS.zip (descompacte e abra o aplicativo Save Assistant). Gerado a partir do commit $GITHUB_SHA."
+          gh release create desktop-latest assets/* --target "$GITHUB_SHA" --latest=false \
+            --title "Save Assistant (link fixo da versão mais recente: $VERSION)" \
+            --notes "Mesmos arquivos da versão $VERSION. Windows: SaveAssistant-Windows.exe. Mac: SaveAssistant-macOS.zip. Depois de instalado, o app avisa sozinho quando houver versão nova."
